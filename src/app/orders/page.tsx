@@ -27,6 +27,13 @@ export default function OrdersPage() {
   const [dueDate, setDueDate] = useState("");
   const [rush, setRush] = useState(false);
   const [saving, setSaving] = useState(false);
+  // "Today" is only known in the browser (new Date() during prerender would freeze build time).
+  const [today, setToday] = useState<string | null>(null);
+
+  useEffect(() => {
+    const t = setTimeout(() => setToday(todayISO()), 0);
+    return () => clearTimeout(t);
+  }, []);
 
   async function fetchAll() {
     const supabase = getSupabase();
@@ -106,10 +113,9 @@ export default function OrdersPage() {
   const active = orders
     .filter((o) => o.status !== "collected")
     .sort(prioritySort);
-  const today = todayISO();
-  const todayOrders = active.filter(
-    (o) => o.rush || (o.due_date !== null && o.due_date <= today) || o.due_date === today
-  );
+  const todayOrders = today
+    ? active.filter((o) => o.rush || (o.due_date !== null && o.due_date <= today))
+    : [];
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-6">
