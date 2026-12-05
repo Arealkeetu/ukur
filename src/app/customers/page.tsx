@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getSupabase, isSupabaseConfigured } from "@/lib/supabase";
+import Link from "next/link";
+import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import type { Customer } from "@/lib/types";
 
 export default function CustomersPage() {
@@ -15,7 +16,7 @@ export default function CustomersPage() {
   const [showForm, setShowForm] = useState(false);
 
   async function fetchCustomers() {
-    const supabase = getSupabase();
+    const supabase = getSupabaseBrowserClient();
     if (!supabase) return;
     const { data, error } = await supabase
       .from("customers")
@@ -37,18 +38,17 @@ export default function CustomersPage() {
     if (!name.trim()) return;
     setSaving(true);
     setError(null);
-    const supabase = getSupabase();
+    const supabase = getSupabaseBrowserClient();
     if (!supabase) {
       setError("Supabase is not configured. Add keys to .env.local.");
       setSaving(false);
       return;
     }
-    // Untyped client: cast so TS accepts the row shape.
     const { error } = await supabase.from("customers").insert({
       name: name.trim(),
       phone: phone.trim() || null,
       notes: notes.trim() || null,
-    } as never);
+    });
     setSaving(false);
     if (error) {
       setError(error.message);
@@ -69,7 +69,7 @@ export default function CustomersPage() {
           Supabase is not configured yet. Ask for the project keys and put them in
           <code className="mx-1 rounded bg-amber-100 px-1 py-0.5">.env.local</code>
           as <code className="rounded bg-amber-100 px-1 py-0.5">NEXT_PUBLIC_SUPABASE_URL</code> and
-          <code className="mx-1 rounded bg-amber-100 px-1 py-0.5">NEXT_PUBLIC_SUPABASE_ANON_KEY</code>,
+          <code className="rounded bg-amber-100 px-1 py-0.5">NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY</code>,
           then run the SQL in <code className="rounded bg-amber-100 px-1 py-0.5">supabase/schema.sql</code>.
         </div>
       </div>
@@ -130,11 +130,11 @@ export default function CustomersPage() {
         <ul className="divide-y divide-neutral-200 rounded-lg border border-neutral-200 bg-white">
           {customers.map((c) => (
             <li key={c.id} className="px-4 py-3 flex items-center justify-between gap-3">
-              <div className="min-w-0">
+              <Link href={`/customers/${c.id}`} className="min-w-0 flex-1">
                 <p className="font-medium truncate">{c.name}</p>
                 {c.phone && <p className="text-sm text-neutral-500">{c.phone}</p>}
                 {c.notes && <p className="text-sm text-neutral-400 truncate">{c.notes}</p>}
-              </div>
+              </Link>
               {c.phone && (
                 <a
                   href={`https://wa.me/${c.phone.replace(/\D/g, "")}`}

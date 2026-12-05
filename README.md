@@ -1,97 +1,138 @@
-# Ukur — Boutique App
+# Ukur — phone-first boutique manager for FADS Studio
 
 One app for a real tailor: Zapan's mum, who runs FADS Studio and sews baju kurung
 moden and kurung Pahang. Today she does everything on a paper order form, WhatsApp
-and memory. This app is her boutique manager: customers, measurements, orders,
+and memory. Ukur is her boutique manager: customers, her 23 measurements, orders,
 fittings and payments in one place on her phone.
 
-Built for ILMUcode: Jom Bina (YTL AI Labs, 1–8 Dec 2026).
+Built for ILMUcode: Jom Bina (YTL AI Labs, 1–8 Dec 2026), for one of our mums.
 
-## Status (updated 4 Dec evening)
+## Status (updated 5 Dec)
 
 ### Done ✅
 
 | Area | What's in | Where |
 |---|---|---|
-| Project setup | Next.js (App Router, TS, Tailwind) + git repo on GitHub | whole repo |
-| Supabase | Project created; all 6 tables via `supabase/schema.sql` (customers, measurement_sets, orders, order_items, invoices, payments) with statuses, invoice-number generator, RLS + grants (`supabase/grants.sql`) | `supabase/` |
-| ★ Customers | List + add customers, WhatsApp "Chat" button per customer. Mobile-first. | `src/app/customers` |
-| ★ Orders + Today | Today tab: rush first, then overdue, then due today, with one-tap "→ Next" through the order stages. Board tab: all orders grouped by stage. Add-order form. | `src/app/orders`, `src/lib/orders.ts` |
-| ★ Payments + invoice | Create invoice with auto number (INV-2026-0001 style), record deposit/balance (cash/transfer/DuitNow), running balance, "Share on WhatsApp" with a ready-made payment message. Order auto-moves to invoiced / deposit_paid. | `src/app/invoices`, `src/lib/invoice.ts` |
+| Project setup | Next.js 16 (App Router, TS, Tailwind) + team repo on GitHub | whole repo |
+| Login & security | Email/password login with a "Try the demo" button, session refresh, signed-out users redirected to `/login`, sign-out in the header. Row-level security on every table (each user sees only their own rows) | `src/proxy.ts`, `src/app/login`, `src/lib/supabase/` |
+| Database | All 5 tables via `supabase/schema.sql` (customers, measurement_sets, orders, invoices, payments) with owner_id + RLS, per-user invoice numbers, grants to authenticated only | `supabase/` |
+| ★ Customers | List + add customers, WhatsApp "Chat" button, customer page with the 23 measurements in inches (quarters allowed), past measurement sets, "Re-measure?" after 2 months | `src/app/customers` |
+| ★ Orders + Today | New-order form with garment, lining, rush and add-ons, live price; Today tab: rush first, then overdue, then due today, one-tap "→ Next" through stages; board of all orders by stage | `src/app/today`, `src/app/orders`, `src/lib/pricing.ts` |
+| ★ Payments + invoice | Invoice with auto number (INV-2026-0001), price from the order, 50% deposit suggested, payments (QR/transfer/cash), balance on collection, "Share on WhatsApp" with a ready-made simple-Malay message | `src/app/invoices`, `src/lib/invoice.ts` |
+| Pricing maths | Unit-tested: moden RM80, Pahang RM70, lining ×2, rush +RM50, add-ons, 50% deposit (`npm test`) | `src/lib/pricing.test.ts` |
 
-Commits so far are all dated 4 Dec — inside the 1–7 Dec window.
+### Next up 🔜 (claim one in the design doc's Who column or its GitHub issue)
 
-### Next up 🔜 (in this order, per the orientation)
+1. **Calendar** — month/week view of fittings, collections and due dates; marks
+   days already full (she sews max 1 piece a day; fitting is 2–3 days before due date).
+2. **Payments + invoice polish** (issue #3 remainder).
+3. **Cutting plan: fabric needed** (`/cutting`, issue #4) — 45" → 4 m,
+   60" → 3.5 m, +1 m for a motif, more for bigger sizes.
+4. **Cutting plan: marking sheet** — kurung moden + Pahang marks per piece with
+   her allowances (¾" seams, 1" hem).
+5. **Deploy to Vercel** (done for main) + real orders from Mum (Sun 6).
+6. **UI/UX pass** and **2-min demo video** + photos of Mum using it (Mon 7).
 
-1. **Measurements on the customer page** — her 23 measurements in inches (same list
-   as the paper form), saved per customer in `measurement_sets`, with a
-   "re-measure?" prompt after 2 months. *This is the biggest gap in the ★ core.*
-2. **Pricing rules in invoices** — kurung moden RM80, kurung Pahang RM70, lining ×2,
-   rush +RM50, add-ons; 50% deposit auto-calculated, balance at collection.
-3. **Calendar** (issue #2 remainder) — month/week view of fittings, collections and
-   due dates; marks days already full (she sews max 1 piece a day; fitting is 2–3
-   days before due date).
-4. **Cutting plan** (`/cutting`, issue #4) — kurung moden + Pahang marks per piece
-   (labuh, waist, bust, hip, sleeves) with her allowances (¾" seams, 1" hem), plus
-   fabric needed: 45" → 4 m, 60" → 3.5 m, +1 m for a motif, more for bigger sizes.
-5. **Deploy to Vercel** + made-up demo data (Sun 6: Mum tries a real order).
-6. **2-min demo video** + photos of Mum using it (Mon 7).
+## Features (all five committed for 8 Dec)
 
-### Known gaps vs the orientation PDF
+| Feature | What it does |
+|---|---|
+| Customers | Her 23 measurements in inches (the paper form's list), saved per customer; "Re-measure?" prompt when the newest set is older than 2 months |
+| Orders + Today | What's due first, and why: rush first, then overdue, then due today, with one-tap stage advance |
+| Calendar | Fittings, collections, due dates; she sews max 1 piece a day; fitting is 2–3 days before the due date |
+| Payments + invoice | Moden RM80, Pahang RM70, lining ×2, rush +RM50, add-ons; 50% deposit, balance on collection; invoice shared on WhatsApp |
+| Cutting plan | Her marks per piece with allowances, and how much fabric to bring |
 
-- Repo question: the orientation names the team repo
-  `myinspiration1067-crypto/Boutique` — confirm with the team whether work moves
-  there. Nothing here is wasted; it all transfers.
-- No real customer data anywhere, per the rules — demo customers are made-up.
+## Design doc
+
+The team's vision, screen mockups, tasks and timeline live in the Google Doc
+**"Ukur: design doc"** (link pinned in the TeamLeng WhatsApp group).
+**Read it before starting a task.**
 
 ## Stack
 
-- **Next.js** (frontend and backend, in this repo) — App Router, TypeScript, Tailwind
-- **Supabase** (Postgres database)
-- **Vercel** (hosting, every push to `main` redeploys)
+- **ILMUcode** — we build with it (hackathon rule)
+- **Next.js 16** (frontend and backend, App Router, TypeScript, Tailwind)
+- **Supabase** — login, row-level security, a demo account for judges, the
+  owner's real account separate
+- **Vercel** — hosting, every push to `main` redeploys
 
 No separate Express server.
+
+## Team
+
+- **Airil** — lead
+- **Alya** — submission + Discord
+- **Izzah**
+- **Zapan** — foundation, merges, real-user proof
+
+Tasks to claim, each after this foundation: Customer page + measurements;
+Orders + Today; Calendar; Payments + invoice; Cutting plan: fabric needed;
+Cutting plan: marking sheet; UI/UX pass; Demo video.
+Claim one by putting your name in the design doc's Who column, or commenting
+"taking this" on its GitHub issue.
+
+## How we work
+
+- Build in ILMUcode. Be specific: name the files and the goal.
+- GLM 5.3 Flash for small edits, GLM 5.3 for big ones; a fresh session per task.
+- One branch per task (e.g. `calendar`), never `main`. Pull before you start.
+- Small commits.
+- When it works, push your branch and post in the group; **Zapan reviews and
+  merges it into `main`** (main deploys to Vercel by itself).
+- Last commit by **Mon 7 Dec 11:59 pm**.
+
+## Rules
+
+- No real customer data in the code, the demo or the video — made-up customers only.
+- Never commit `.env.local`.
+- Must work on a phone screen. Keep text short and simple, in English or Malay.
 
 ## Getting started
 
 ```bash
+git clone https://github.com/Arealkeetu/ukur   # this is the team repo
+cd ukur
 npm install
+```
+
+Get the `.env.local` values from Zapan privately (see `.env.example` for the
+four variable names). Then:
+
+```bash
 npm run dev
 # open http://localhost:3000
 ```
 
-Put the Supabase keys in `.env.local` (never commit it):
-
-```
-NEXT_PUBLIC_SUPABASE_URL=...
-NEXT_PUBLIC_SUPABASE_ANON_KEY=...
-```
-
-Then run `supabase/schema.sql` and `supabase/grants.sql` in the Supabase SQL Editor.
+In the Supabase SQL Editor (only once — already done for the team project):
+run `supabase/schema.sql`, then `supabase/seed.sql` (demo data).
 
 ## Data model
 
 | Table | Key fields |
 |---|---|
-| customers | id, name, phone (WhatsApp), notes, created_at |
-| measurement_sets | id, customer_id, garment_type, values (jsonb {key: number}), unit, taken_at |
-| orders | id, customer_id, status, due_date, fitting_date, rush, notes, created_at |
-| order_items | id, order_id, garment_type, design_notes, fabric_source (customer/shop), measurement_set_id, price |
-| invoices | id, order_id, number (INV-2026-0001), issued_at, total, deposit_due |
-| payments | id, invoice_id, kind (deposit/balance), amount, method (cash/transfer/DuitNow), paid_at |
+| customers | id, owner_id, name, phone (WhatsApp), notes, created_at |
+| measurement_sets | id, owner_id, customer_id, values (jsonb, 23 fields in inches), taken_at |
+| orders | id, owner_id, customer_id, order_no, garment_type (moden/Pahang/other), status, due_date, fitting_date, rush, lining, add_ons (jsonb), price, notes, measurement_set_id |
+| invoices | id, owner_id, order_id, number (INV-2026-0001), issued_at, total, deposit_due |
+| payments | id, owner_id, invoice_id, kind (deposit/balance), amount, method (qr/transfer/cash), paid_at |
 
-Order flow: **consult → measured → invoiced → deposit_paid → cutting → sewing →
-fitting → ready → collected**. She sews max 1 piece a day; fitting is 2–3 days
-before the due date.
+One order = one garment; a family set is several orders. Order flow:
+**consult → measured → invoiced → deposit_paid → cutting → sewing → fitting →
+ready → collected**. Every table has `owner_id` + row-level security: each
+signed-in user only sees their own rows.
 
 ## Pages
 
 | Route | What |
 |---|---|
+| `/login` | email + password sign-in, "Try the demo" button |
+| `/today` | Today's priority list: rush first, then overdue, then due today |
 | `/customers` | customer list, add form, WhatsApp chat |
-| `/orders` | Today priority list + stage board, add order, advance stage |
-| `/invoices` | create invoice, record payments, share on WhatsApp |
-| `/cutting` | *(coming)* cutting marks + fabric needed |
+| `/customers/[id]` | her details, 23-measurement form (inches), past sets, re-measure prompt |
+| `/orders` | stage board, new order with garment/lining/rush/add-ons and live price |
+| `/invoices` | create invoice (price from order, 50% deposit), record payments, WhatsApp message |
+| `/calendar` | *(coming)* fittings, collections, due dates |
 
 ## Judging (so we build the right things)
 
@@ -102,9 +143,14 @@ before the due date.
 
 Working + Mum really using it = 70%. Don't build extras.
 
-## Rules
+## Submission (by 8 Dec 11:59 am MYT)
 
-- No real customer data in the repo, the demo or the video. Use made-up customers.
-- Must work on a phone screen. Keep text short and simple, in English or Malay.
-- Pull before you push. Small commits. Commits must be dated 1–7 Dec.
-- Touching someone else's file? Say so in the group first.
+- Live link (keep it working until 14 Dec)
+- 2-minute demo video
+- This repo with its history
+- Proof the owner used it
+
+## Credits
+
+Built in **ILMUcode**. Planning docs and specs were drafted with Claude Code
+(Anthropic).

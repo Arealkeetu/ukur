@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { getSupabase, isSupabaseConfigured } from "@/lib/supabase";
+import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { STATUS_LABELS, customerName, type Order, type OrderStatus } from "@/lib/orders";
+import { GARMENT_LABELS, PAYMENT_METHODS, rm, type PaymentMethod } from "@/lib/pricing";
 import {
-  rm,
   paidTotal,
   balance,
   invoiceMessage,
@@ -16,6 +16,7 @@ import {
 
 type InvoiceRow = Invoice & {
   orders: Order & { customers?: { name: string; phone?: string | null } | null };
+  payments?: Payment[];
 };
 
 function orderCustomer(row: InvoiceRow): { name: string; phone: string | null } {
@@ -35,10 +36,10 @@ export default function InvoicesPage() {
   const [saving, setSaving] = useState(false);
   const [payFor, setPayFor] = useState<InvoiceRow | null>(null);
   const [payAmount, setPayAmount] = useState("");
-  const [payMethod, setPayMethod] = useState<Payment["method"]>("cash");
+  const [payMethod, setPayMethod] = useState<PaymentMethod>("cash");
 
   async function fetchAll() {
-    const supabase = getSupabase();
+    const supabase = getSupabaseBrowserClient();
     if (!supabase) {
       setLoading(false);
       return;
@@ -68,12 +69,25 @@ export default function InvoicesPage() {
     })();
   }, []);
 
+  // Choosing an order fills in its price and suggests a 50% deposit.
+  function pickOrder(id: string) {
+    setOrderId(id);
+    const order = invoicable.find((o) => o.id === id);
+    if (order && order.price != null) {
+      setTotal(String(order.price));
+      setDeposit(String(Math.round(order.price * 50) / 100));
+    } else {
+      setTotal("");
+      setDeposit("");
+    }
+  }
+
   async function createInvoice(e: React.FormEvent) {
     e.preventDefault();
     if (!orderId || !total) return;
     setSaving(true);
     setError(null);
-    const supabase = getSupabase();
+    const supabase = getSupabaseBrowserClient();
     if (!supabase) return;
 
     // Next invoice number: INV-2026-0001 style, computed client-side from existing rows.
@@ -91,7 +105,7 @@ export default function InvoicesPage() {
       number,
       total: Number(total),
       deposit_due: Number(deposit) || 0,
-    } as never);
+    });
     setSaving(false);
     if (error) {
       setError(error.message);
@@ -102,7 +116,7 @@ export default function InvoicesPage() {
     if (order) {
       const idx = (["consult", "measured"] as OrderStatus[]).indexOf(order.status);
       if (idx >= 0) {
-        await supabase.from("orders").update({ status: "invoiced" } as never).eq("id", orderId);
+        await supabase.from("orders").update({ status: "invoiced" }).eq("id", orderId);
       }
     }
     setShowForm(false);
@@ -115,31 +129,27 @@ export default function InvoicesPage() {
   async function recordPayment(e: React.FormEvent) {
     e.preventDefault();
     if (!payFor || !payAmount) return;
-    const supabase = getSupabase();
+    const supabase = getSupabaseBrowserClient();
     if (!supabase) return;
     const kind: Payment["kind"] =
-      paidFor(payFor) >= Number(payFor.deposit_due) ? "balance" : "deposit";
+      paidTotal(payFor.payments ?? []) >= Number(payFor.deposit_due) ? "balance" : "deposit";
     const { error } = await supabase.from("payments").insert({
       invoice_id: payFor.id,
       kind,
       amount: Number(payAmount),
       method: payMethod,
-    } as never);
+    });
     if (error) {
       setError(error.message);
       return;
     }
     // Deposit paid moves the order forward.
     if (kind === "deposit") {
-      await supabase.from("orders").update({ status: "deposit_paid" } as never).eq("id", payFor.order_id);
+      await supabase.from("orders").update({ status: "deposit_paid" }).eq("id", payFor.order_id);
     }
     setPayFor(null);
     setPayAmount("");
     void fetchAll();
-  }
-
-  function paidFor(row: InvoiceRow): number {
-    return paidTotal((row as InvoiceRow & { payments?: Payment[] }).payments ?? []);
   }
 
   if (!isSupabaseConfigured) {
@@ -172,14 +182,14 @@ export default function InvoicesPage() {
         <form onSubmit={createInvoice} className="mb-6 rounded-lg border border-neutral-200 bg-white p-4 space-y-3">
           <select
             value={orderId}
-            onChange={(e) => setOrderId(e.target.value)}
+            onChange={(e) => pickOrder(e.target.value)}
             required
             className="w-full rounded-md border border-neutral-300 px-3 py-2 text-base bg-white"
           >
             <option value="">Choose order…</option>
             {invoicable.map((o) => (
               <option key={o.id} value={o.id}>
-                {customerName(o)} — {STATUS_LABELS[o.status]}
+                {customerName(o)} — {GARMENT_LABELS[o.garment_type] ?? "Garment"} — {STATUS_LABELS[o.status]}
               </option>
             ))}
           </select>
@@ -201,7 +211,7 @@ export default function InvoicesPage() {
             step="0.01"
             value={deposit}
             onChange={(e) => setDeposit(e.target.value)}
-            placeholder="Deposit due (RM)"
+            placeholder="Deposit due (RM) — 50% suggested"
             className="w-full rounded-md border border-neutral-300 px-3 py-2 text-base"
           />
           <button
@@ -217,7 +227,7 @@ export default function InvoicesPage() {
       {payFor && (
         <form onSubmit={recordPayment} className="mb-6 rounded-lg border border-green-300 bg-green-50 p-4 space-y-3">
           <p className="text-sm font-medium">
-            Record payment for {payFor.number} — balance {rm(balance(payFor, (payFor as InvoiceRow & { payments?: Payment[] }).payments ?? []))}
+            Record payment for {payFor.number} — balance {rm(balance(payFor, payFor.payments ?? []))}
           </p>
           <input
             type="number"
@@ -232,12 +242,14 @@ export default function InvoicesPage() {
           />
           <select
             value={payMethod}
-            onChange={(e) => setPayMethod(e.target.value as Payment["method"])}
+            onChange={(e) => setPayMethod(e.target.value as PaymentMethod)}
             className="w-full rounded-md border border-neutral-300 px-3 py-2 text-base bg-white"
           >
-            <option value="cash">Cash</option>
-            <option value="transfer">Transfer</option>
-            <option value="DuitNow">DuitNow</option>
+            {PAYMENT_METHODS.map((m) => (
+              <option key={m.value} value={m.value}>
+                {m.label}
+              </option>
+            ))}
           </select>
           <div className="flex gap-2">
             <button type="submit" className="flex-1 rounded-md bg-green-700 text-white py-2.5 text-base font-medium">
@@ -263,17 +275,17 @@ export default function InvoicesPage() {
       ) : (
         <ul className="space-y-3">
           {rows.map((row) => {
-            const payments = (row as InvoiceRow & { payments?: Payment[] }).payments ?? [];
+            const payments = row.payments ?? [];
             const cust = orderCustomer(row);
             const bal = balance(row, payments);
-            const paid = paidFor(row) >= Number(row.deposit_due) && Number(row.deposit_due) > 0;
+            const depositPaid = paidTotal(payments) >= Number(row.deposit_due) && Number(row.deposit_due) > 0;
             return (
               <li key={row.id} className="rounded-lg border border-neutral-200 bg-white p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="font-medium">{row.number}</p>
                     <p className="text-sm text-neutral-500">
-                      {cust.name} · {rm(row.total)}
+                      {cust.name} · {GARMENT_LABELS[row.orders?.garment_type] ?? "Garment"} · {rm(row.total)}
                     </p>
                     <p className={`text-sm ${bal <= 0 ? "text-green-700" : "text-neutral-600"}`}>
                       {bal <= 0 ? "Paid in full ✓" : `Deposit ${rm(row.deposit_due)} · Balance ${rm(bal)}`}
@@ -281,7 +293,13 @@ export default function InvoicesPage() {
                   </div>
                   <div className="flex flex-col gap-2 shrink-0">
                     <a
-                      href={waHref(cust.phone, invoiceMessage(row, payments, cust.name))}
+                      href={waHref(
+                        cust.phone,
+                        invoiceMessage(row, payments, cust.name, {
+                          garmentType: row.orders?.garment_type ?? null,
+                          dueDate: row.orders?.due_date ?? null,
+                        })
+                      )}
                       target="_blank"
                       rel="noreferrer"
                       className="rounded-full bg-green-600 text-white px-3 py-1.5 text-sm font-medium text-center"
@@ -296,7 +314,7 @@ export default function InvoicesPage() {
                         }}
                         className="rounded-full border border-neutral-300 px-3 py-1.5 text-sm font-medium hover:bg-neutral-100"
                       >
-                        {paid ? "Record balance" : "Record deposit"}
+                        {depositPaid ? "Record balance" : "Record deposit"}
                       </button>
                     )}
                   </div>

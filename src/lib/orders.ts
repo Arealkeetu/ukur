@@ -1,3 +1,5 @@
+import type { GarmentType } from "@/lib/pricing";
+
 export const ORDER_STATUSES = [
   "consult",
   "measured",
@@ -24,19 +26,34 @@ export const STATUS_LABELS: Record<OrderStatus, string> = {
   collected: "Collected",
 };
 
+export const GARMENT_TYPE_OPTIONS: GarmentType[] = ["kurung_moden", "kurung_pahang", "other"];
+
 // Statuses that still need work, ordered by how far along they are.
 export const ACTIVE_STATUSES: OrderStatus[] = ORDER_STATUSES.filter(
   (s) => s !== "collected"
 );
 
+export type OrderAddOn = {
+  kind: string;
+  details?: string | null;
+  price: number;
+};
+
 export type Order = {
   id: string;
   customer_id: string;
+  owner_id: string;
+  order_no: string | null;
+  garment_type: GarmentType;
   status: OrderStatus;
   due_date: string | null;
   fitting_date: string | null;
   rush: boolean;
+  lining: boolean;
+  add_ons: OrderAddOn[] | null;
+  price: number | null;
   notes: string | null;
+  measurement_set_id: string | null;
   created_at: string;
   // Joined customer name (from select with customers(...)).
   customers?: { name: string } | { name: string }[] | null;
