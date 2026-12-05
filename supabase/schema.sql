@@ -123,3 +123,7 @@ grant select, insert, update, delete on public.customers, public.measurement_set
 grant execute on function public.next_invoice_number() to authenticated;
 
 revoke execute on function public.next_invoice_number() from public, anon;
+
+-- Supabase auto-grants new tables to anon; RLS blocks rows but TRUNCATE
+-- bypasses RLS, so strip every privilege from anon.
+revoke all on public.customers, public.measurement_sets, public.orders, public.invoices, public.payments from anon;
