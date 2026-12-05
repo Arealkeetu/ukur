@@ -7,6 +7,8 @@ fittings and payments in one place on her phone.
 
 Built for ILMUcode: Jom Bina (YTL AI Labs, 1–8 Dec 2026), for one of our mums.
 
+**Live:** https://ukur-eight.vercel.app (tap "Try the demo")
+
 ## Status (updated 5 Dec)
 
 ### Done ✅
@@ -32,12 +34,12 @@ Built for ILMUcode: Jom Bina (YTL AI Labs, 1–8 Dec 2026), for one of our mums.
    60" → 3.5 m, +1 m for a motif, more for bigger sizes.
 4. **Cutting plan: marking sheet** — kurung moden + Pahang marks per piece with
    her allowances (¾" seams, 1" hem).
-5. **Vercel: confirm the live link** — the repo is connected (Vercel project
-   `ukur`, Airil's account) and every PR gets a preview. Preview and team links
-   ask for a Vercel login (Vercel's default); the production link should be
-   public. Airil: check the four `.env.example` variables are set, open the
-   production link in a private window to confirm it shows our login page, and
-   post it here. Real orders from Mum on Mon 7 (her own account, not the demo one).
+5. **"Try the demo" on the live site** — live at https://ukur-eight.vercel.app
+   (public, connected to the team Supabase). The demo button doesn't work there
+   yet: `NEXT_PUBLIC_DEMO_EMAIL` and `NEXT_PUBLIC_DEMO_PASSWORD` are missing in
+   Vercel. Airil: add both (values from Zapan), then **Redeploy**, because
+   `NEXT_PUBLIC_` values are baked in at build time. Real orders from Mum on
+   Mon 7 (her own account, not the demo one).
 6. **UI/UX pass** and **2-min demo video** + photos of Mum using it (Mon 7).
 
 ## Features (all five committed for 8 Dec)
