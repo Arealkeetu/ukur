@@ -15,3 +15,19 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Project context
+
+- The app: **Ukur**, a phone-first boutique manager for one real tailor — FADS
+  Studio, which sews baju kurung moden and kurung Pahang. Built for ILMUcode:
+  Jom Bina (1–8 Dec 2026).
+- Measurements are **inches** (quarters allowed, e.g. 36.75), and her 23 field
+  names live in `src/lib/measurements.ts` — use those exact keys.
+- One folder per feature under `src/app/` (today, customers, orders, invoices,
+  calendar) so teammates don't edit the same files.
+- Every table has `owner_id` and row-level security. Never bypass it, and never
+  put a secret key in browser code (only publishable keys are safe client-side).
+- Never commit or print `.env.local`. No real customer data anywhere.
+- Mobile first: must work on a phone.
+- Don't commit or push unless asked.
+- Run `npm run build` and `npm test` before saying a task is done.
