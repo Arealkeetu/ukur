@@ -32,9 +32,12 @@ Built for ILMUcode: Jom Bina (YTL AI Labs, 1–8 Dec 2026), for one of our mums.
    60" → 3.5 m, +1 m for a motif, more for bigger sizes.
 4. **Cutting plan: marking sheet** — kurung moden + Pahang marks per piece with
    her allowances (¾" seams, 1" hem).
-5. **Deploy to Vercel** — Airil imports this repo into Vercel and adds the four
-   `.env.example` variables; then every merge to `main` goes live. Real orders
-   from Mum on Mon 7 (her own account, not the demo one).
+5. **Vercel: make the live link public** — the repo is connected (Vercel project
+   `ukur`, Airil's account) and every PR gets a preview, but deployments are
+   behind Vercel's login wall, so judges can't open them. Airil: Vercel →
+   ukur → Settings → Deployment Protection → turn off Vercel Authentication,
+   check the four `.env.example` variables are set, then post the production
+   link here. Real orders from Mum on Mon 7 (her own account, not the demo one).
 6. **UI/UX pass** and **2-min demo video** + photos of Mum using it (Mon 7).
 
 ## Features (all five committed for 8 Dec)
