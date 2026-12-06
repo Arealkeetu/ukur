@@ -63,84 +63,92 @@ export default function CustomersPage() {
 
   if (!isSupabaseConfigured) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-10">
-        <h1 className="text-2xl font-semibold mb-3">Customers</h1>
-        <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+      <div className="mx-auto max-w-3xl px-4 py-5">
+        <h1 className="text-[28px] leading-tight font-extrabold tracking-tight">Customers</h1>
+        <div className="tape w-40 mt-2" aria-hidden="true" />
+        <p className="text-sm text-late bg-late-soft border border-line rounded-2xl p-4 mt-4">
           Supabase is not configured yet. Ask for the project keys and put them in
-          <code className="mx-1 rounded bg-amber-100 px-1 py-0.5">.env.local</code>
-          as <code className="rounded bg-amber-100 px-1 py-0.5">NEXT_PUBLIC_SUPABASE_URL</code> and
-          <code className="rounded bg-amber-100 px-1 py-0.5">NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY</code>,
-          then run the SQL in <code className="rounded bg-amber-100 px-1 py-0.5">supabase/schema.sql</code>.
-        </div>
+          <code>.env.local</code> as <code>NEXT_PUBLIC_SUPABASE_URL</code> and
+          <code>NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY</code>,
+          then run the SQL in <code>supabase/schema.sql</code>.
+        </p>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-6">
-      <div className="flex items-center justify-between mb-4">
-        <h1 className="text-2xl font-semibold">Customers</h1>
-        <button
-          onClick={() => setShowForm((v) => !v)}
-          className="rounded-full bg-neutral-900 text-white px-4 py-2 text-sm font-medium hover:bg-neutral-700"
-        >
-          {showForm ? "Close" : "+ Add"}
-        </button>
-      </div>
+    <div className="mx-auto max-w-3xl px-4 py-5">
+      <h1 className="text-[28px] leading-tight font-extrabold tracking-tight">Customers</h1>
+      <div className="tape w-40 mt-2" aria-hidden="true" />
 
       {showForm && (
-        <form onSubmit={addCustomer} className="mb-6 rounded-lg border border-neutral-200 bg-white p-4 space-y-3">
-          <input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Name"
-            required
-            className="w-full rounded-md border border-neutral-300 px-3 py-2 text-base"
-          />
-          <input
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            placeholder="WhatsApp number (e.g. 60123456789)"
-            inputMode="tel"
-            className="w-full rounded-md border border-neutral-300 px-3 py-2 text-base"
-          />
-          <textarea
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            placeholder="Notes (optional)"
-            rows={2}
-            className="w-full rounded-md border border-neutral-300 px-3 py-2 text-base"
-          />
-          {error && <p className="text-sm text-red-600">{error}</p>}
+        <form onSubmit={addCustomer} className="mt-5 bg-card border border-line rounded-2xl p-4 space-y-4">
+          <div className="space-y-1.5">
+            <label htmlFor="c-name" className="block text-[13px] font-medium text-muted">Name</label>
+            <input
+              id="c-name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Name"
+              required
+              className="h-[52px] w-full rounded-xl border-[1.5px] border-line px-4 text-lg font-medium focus:border-plum outline-none focus-visible:ring-2 focus-visible:ring-plum/30"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <label htmlFor="c-phone" className="block text-[13px] font-medium text-muted">WhatsApp number</label>
+            <input
+              id="c-phone"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="e.g. 60123456789"
+              inputMode="tel"
+              className="h-[52px] w-full rounded-xl border-[1.5px] border-line px-4 text-lg font-medium focus:border-plum outline-none focus-visible:ring-2 focus-visible:ring-plum/30"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <label htmlFor="c-notes" className="block text-[13px] font-medium text-muted">Notes (optional)</label>
+            <textarea
+              id="c-notes"
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder="Notes"
+              rows={2}
+              className="w-full rounded-xl border-[1.5px] border-line px-4 py-3 text-base font-medium focus:border-plum outline-none focus-visible:ring-2 focus-visible:ring-plum/30"
+            />
+          </div>
+          {error && <p className="text-[13px] text-rush">{error}</p>}
           <button
             type="submit"
             disabled={saving}
-            className="w-full rounded-md bg-neutral-900 text-white py-2.5 text-base font-medium disabled:opacity-50"
+            className="h-[52px] w-full rounded-[14px] bg-plum text-white text-base font-semibold hover:bg-plum-dark disabled:opacity-50"
           >
-            {saving ? "Saving..." : "Save customer"}
+            {saving ? "Saving…" : "Save customer"}
           </button>
         </form>
       )}
 
       {loading ? (
-        <p className="text-neutral-500">Loading…</p>
-      ) : customers.length === 0 ? (
-        <p className="text-neutral-500">No customers yet. Tap + Add to create one.</p>
+        <p className="text-muted mt-5">Loading…</p>
+      ) : customers.length === 0 && !showForm ? (
+        <div className="bg-card border border-line rounded-2xl p-4 mt-5">
+          <p className="text-sm font-semibold">No customers yet.</p>
+          <p className="text-[13px] font-medium text-muted mt-1">Tap Add customer to create the first one.</p>
+        </div>
       ) : (
-        <ul className="divide-y divide-neutral-200 rounded-lg border border-neutral-200 bg-white">
+        <ul className="divide-y divide-line bg-card border border-line rounded-2xl mt-5">
           {customers.map((c) => (
-            <li key={c.id} className="px-4 py-3 flex items-center justify-between gap-3">
+            <li key={c.id} className="px-4 py-3.5 flex items-center justify-between gap-3">
               <Link href={`/customers/${c.id}`} className="min-w-0 flex-1">
                 <p className="font-medium truncate">{c.name}</p>
-                {c.phone && <p className="text-sm text-neutral-500">{c.phone}</p>}
-                {c.notes && <p className="text-sm text-neutral-400 truncate">{c.notes}</p>}
+                {c.phone && <p className="text-sm text-muted tabular-nums">{c.phone}</p>}
+                {c.notes && <p className="text-sm text-muted truncate">{c.notes}</p>}
               </Link>
               {c.phone && (
                 <a
                   href={`https://wa.me/${c.phone.replace(/\D/g, "")}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="shrink-0 rounded-full bg-green-600 text-white px-3 py-1.5 text-sm font-medium"
+                  className="shrink-0 h-11 px-4 rounded-full bg-whatsapp text-white text-sm font-semibold flex items-center"
                 >
                   Chat
                 </a>
@@ -149,6 +157,17 @@ export default function CustomersPage() {
           ))}
         </ul>
       )}
+
+      <button
+        onClick={() => setShowForm((v) => !v)}
+        className={`h-[52px] w-full rounded-[14px] text-base font-semibold mt-6 ${
+          showForm
+            ? "border border-line-strong bg-card text-ink"
+            : "bg-plum text-white hover:bg-plum-dark"
+        }`}
+      >
+        {showForm ? "Close" : "Add customer"}
+      </button>
     </div>
   );
 }
