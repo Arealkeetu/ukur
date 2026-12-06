@@ -1,19 +1,35 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-linen: #FBFAF8;      /* page ground */
+  --color-card: #FFFFFF;       /* cards, header, bottom nav */
+  --color-line: #E9E4EE;       /* borders, dividers */
+  --color-line-strong: #D9D0E0;/* outline buttons */
+  --color-ink: #241A2E;        /* all text */
+  --color-muted: #6B6275;      /* secondary text, labels */
+  --color-plum: #6B2D5C;       /* main button, active tab, links */
+  --color-plum-dark: #56224A;  /* hover/pressed */
+  --color-plum-soft: #F4E8F0;  /* selected chip, active tab ground */
+  --color-tape: #F5C842;       /* tape strip only, never text */
+  --color-tape-soft: #FFF6D6;  /* today highlight */
+  --color-rush: #B42318;    --color-rush-soft: #FDECEA;
+  --color-late: #B54708;    --color-late-soft: #FEF3E2;
+  --color-ok: #1F7A4D;      --color-ok-soft: #E7F5EE;
+  --color-whatsapp: #16A34A;   /* WhatsApp buttons only */
+  --font-sans: var(--font-jakarta);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-linen);
+  color: var(--color-ink);
+}
+
+.tape {
+  height: 12px;
+  border-radius: 3px;
+  background: #F5C842;
+  background-image: repeating-linear-gradient(90deg, #241A2E 0 1px, transparent 1px 8px),
+    repeating-linear-gradient(90deg, #241A2E 0 1px, transparent 1px 40px);
+  background-size: 100% 4px, 100% 8px;
+  background-repeat: no-repeat;
 }
