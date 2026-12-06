@@ -16,6 +16,7 @@ import {
 import {
   ADD_ONS,
   GARMENT_LABELS,
+  RUSH_FEE,
   priceOf,
   rm,
   type AddOnKind,
@@ -25,11 +26,16 @@ import {
 
 type NewAddOn = { kind: AddOnKind; details: string; price: string };
 
+const chip = "h-11 px-4 rounded-full text-sm font-semibold";
+const chipOn = `${chip} bg-plum-soft text-plum`;
+const chipOff = `${chip} border border-line-strong bg-card text-ink`;
+
 export default function OrdersPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
+  const [busyId, setBusyId] = useState<string | null>(null);
   const [customers, setCustomers] = useState<{ id: string; name: string }[]>([]);
 
   // New-order form.
@@ -132,10 +138,12 @@ export default function OrdersPage() {
     if (!supabase) return;
     const idx = ORDER_STATUSES.indexOf(order.status);
     const next = ORDER_STATUSES[Math.min(idx + 1, ORDER_STATUSES.length - 1)];
+    setBusyId(order.id);
     const { error } = await supabase
       .from("orders")
       .update({ status: next })
       .eq("id", order.id);
+    setBusyId(null);
     if (error) {
       setError(error.message);
       return;
@@ -145,9 +153,10 @@ export default function OrdersPage() {
 
   if (!isSupabaseConfigured) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-10">
-        <h1 className="text-2xl font-semibold mb-3">Orders</h1>
-        <p className="text-sm text-amber-900 bg-amber-50 border border-amber-300 rounded-lg p-4">
+      <div className="mx-auto max-w-3xl px-4 py-5">
+        <h1 className="text-[28px] leading-tight font-extrabold tracking-tight">Orders</h1>
+        <div className="tape w-40 mt-2" aria-hidden="true" />
+        <p className="text-sm text-late bg-late-soft border border-line rounded-2xl p-4 mt-4">
           Supabase is not configured. Add keys to <code>.env.local</code>.
         </p>
       </div>
@@ -155,133 +164,136 @@ export default function OrdersPage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-6">
-      <div className="flex items-center justify-between mb-3">
-        <h1 className="text-2xl font-semibold">Orders</h1>
-        <button
-          onClick={() => setShowForm((v) => !v)}
-          className="rounded-full bg-neutral-900 text-white px-4 py-2 text-sm font-medium hover:bg-neutral-700"
-        >
-          {showForm ? "Close" : "+ New order"}
-        </button>
-      </div>
+    <div className="mx-auto max-w-3xl px-4 py-5">
+      <h1 className="text-[28px] leading-tight font-extrabold tracking-tight">Orders</h1>
+      <div className="tape w-40 mt-2" aria-hidden="true" />
 
-      {error && <p className="text-sm text-red-600 mb-3">{error}</p>}
+      {error && <p className="text-sm text-rush mt-4">{error}</p>}
 
       {showForm && (
-        <form onSubmit={addOrder} className="mb-6 rounded-lg border border-neutral-200 bg-white p-4 space-y-3">
-          <select
-            value={customerId}
-            onChange={(e) => setCustomerId(e.target.value)}
-            required
-            className="w-full rounded-md border border-neutral-300 px-3 py-2 text-base bg-white"
-          >
-            <option value="">Choose customer…</option>
-            {customers.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
+        <form onSubmit={addOrder} className="mt-5 bg-card border border-line rounded-2xl p-4 space-y-4">
+          <div className="space-y-1.5">
+            <label htmlFor="o-customer" className="block text-[13px] font-medium text-muted">Customer</label>
+            <select
+              id="o-customer"
+              value={customerId}
+              onChange={(e) => setCustomerId(e.target.value)}
+              required
+              className="h-[52px] w-full rounded-xl border-[1.5px] border-line px-4 text-lg font-medium bg-card focus:border-plum outline-none focus-visible:ring-2 focus-visible:ring-plum/30"
+            >
+              <option value="">Choose customer…</option>
+              {customers.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </div>
 
-          <div className="grid grid-cols-2 gap-2">
-            {GARMENT_TYPE_OPTIONS.map((g) => (
-              <button
-                key={g}
-                type="button"
-                onClick={() => setGarmentType(g)}
-                className={`rounded-md border px-3 py-2 text-sm font-medium ${
-                  garmentType === g
-                    ? "border-neutral-900 bg-neutral-900 text-white"
-                    : "border-neutral-300 bg-white text-neutral-700"
-                }`}
-              >
-                {GARMENT_LABELS[g]}
-              </button>
-            ))}
+          <div className="space-y-1.5">
+            <p className="text-[13px] font-medium text-muted">Garment</p>
+            <div className="flex flex-wrap gap-2">
+              {GARMENT_TYPE_OPTIONS.map((g) => (
+                <button
+                  key={g}
+                  type="button"
+                  onClick={() => setGarmentType(g)}
+                  className={garmentType === g ? chipOn : chipOff}
+                >
+                  {GARMENT_LABELS[g]}
+                </button>
+              ))}
+            </div>
           </div>
 
           {garmentType === "other" && (
-            <input
-              type="number"
-              inputMode="decimal"
-              min="0"
-              step="0.01"
-              value={typedPrice}
-              onChange={(e) => setTypedPrice(e.target.value)}
-              placeholder="Price (RM)"
-              required
-              className="w-full rounded-md border border-neutral-300 px-3 py-2 text-base"
-            />
+            <div className="space-y-1.5">
+              <label htmlFor="o-price" className="block text-[13px] font-medium text-muted">Price (RM)</label>
+              <input
+                id="o-price"
+                type="text"
+                inputMode="decimal"
+                value={typedPrice}
+                onChange={(e) => setTypedPrice(e.target.value)}
+                placeholder="e.g. 90"
+                required
+                className="h-[52px] w-full rounded-xl border-[1.5px] border-line px-4 text-lg font-medium focus:border-plum outline-none focus-visible:ring-2 focus-visible:ring-plum/30"
+              />
+            </div>
           )}
 
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={lining} onChange={(e) => setLining(e.target.checked)} />
-            Lining (base price ×2)
-          </label>
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={rush} onChange={(e) => setRush(e.target.checked)} />
-            Rush (+RM 50)
-          </label>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setLining((v) => !v)}
+              aria-pressed={lining}
+              className={lining ? chipOn : chipOff}
+            >
+              Lining ×2
+            </button>
+            <button
+              type="button"
+              onClick={() => setRush((v) => !v)}
+              aria-pressed={rush}
+              className={rush ? chipOn : chipOff}
+            >
+              Rush +{rm(RUSH_FEE)}
+            </button>
+          </div>
 
-          <fieldset className="rounded-md border border-neutral-200 p-3">
-            <legend className="text-sm text-neutral-500 px-1">Add-ons (price typed per order)</legend>
-            <div className="flex flex-wrap gap-2 mb-2">
+          <div className="space-y-1.5">
+            <p className="text-[13px] font-medium text-muted">Add-ons (price typed per order)</p>
+            <div className="flex flex-wrap gap-2">
               {ADD_ONS.map((a) => (
                 <button
                   key={a.kind}
                   type="button"
                   onClick={() => toggleAddOn(a.kind)}
-                  className={`rounded-full border px-3 py-1.5 text-sm ${
-                    addOns.some((x) => x.kind === a.kind)
-                      ? "border-neutral-900 bg-neutral-900 text-white"
-                      : "border-neutral-300 bg-white text-neutral-700"
-                  }`}
+                  aria-pressed={addOns.some((x) => x.kind === a.kind)}
+                  className={addOns.some((x) => x.kind === a.kind) ? chipOn : chipOff}
                 >
                   {a.label}
                 </button>
               ))}
             </div>
             {addOns.map((a) => (
-              <div key={a.kind} className="flex gap-2 mb-2">
+              <div key={a.kind} className="flex gap-2 mt-2">
                 <input
-                  type="number"
+                  type="text"
                   inputMode="decimal"
-                  min="0"
-                  step="0.01"
                   value={a.price}
                   onChange={(e) => updateAddOn(a.kind, { price: e.target.value })}
                   placeholder={`${ADD_ONS.find((x) => x.kind === a.kind)?.label} price (RM)`}
-                  className="w-36 rounded-md border border-neutral-300 px-3 py-2 text-base"
+                  className="w-36 h-[52px] rounded-xl border-[1.5px] border-line px-4 text-lg font-medium focus:border-plum outline-none focus-visible:ring-2 focus-visible:ring-plum/30"
                 />
                 <input
                   type="text"
                   value={a.details}
                   onChange={(e) => updateAddOn(a.kind, { details: e.target.value })}
                   placeholder="Details (optional)"
-                  className="flex-1 rounded-md border border-neutral-300 px-3 py-2 text-base"
+                  className="flex-1 h-[52px] rounded-xl border-[1.5px] border-line px-4 text-lg font-medium focus:border-plum outline-none focus-visible:ring-2 focus-visible:ring-plum/30"
                 />
               </div>
             ))}
-          </fieldset>
+          </div>
 
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 gap-3">
             <label className="block">
-              <span className="block text-xs text-neutral-500 mb-1">Due date</span>
+              <span className="block text-[13px] font-medium text-muted mb-1">Due date</span>
               <input
                 type="date"
                 value={dueDate}
                 onChange={(e) => setDueDate(e.target.value)}
-                className="w-full rounded-md border border-neutral-300 px-3 py-2 text-base"
+                className="h-[52px] w-full rounded-xl border-[1.5px] border-line px-4 text-base font-medium bg-card focus:border-plum outline-none focus-visible:ring-2 focus-visible:ring-plum/30"
               />
             </label>
             <label className="block">
-              <span className="block text-xs text-neutral-500 mb-1">Fitting date</span>
+              <span className="block text-[13px] font-medium text-muted mb-1">Fitting date</span>
               <input
                 type="date"
                 value={fittingDate}
                 onChange={(e) => setFittingDate(e.target.value)}
-                className="w-full rounded-md border border-neutral-300 px-3 py-2 text-base"
+                className="h-[52px] w-full rounded-xl border-[1.5px] border-line px-4 text-base font-medium bg-card focus:border-plum outline-none focus-visible:ring-2 focus-visible:ring-plum/30"
               />
             </label>
           </div>
@@ -291,37 +303,33 @@ export default function OrdersPage() {
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Notes (optional)"
             rows={2}
-            className="w-full rounded-md border border-neutral-300 px-3 py-2 text-base"
+            className="w-full rounded-xl border-[1.5px] border-line px-4 py-3 text-base font-medium focus:border-plum outline-none focus-visible:ring-2 focus-visible:ring-plum/30"
           />
 
-          <div className="rounded-md bg-neutral-100 p-3 text-sm space-y-0.5">
-            <p className="flex justify-between">
-              <span>Base</span>
-              <span className="tabular-nums">{rm(price.base)}</span>
-            </p>
+          <div className="rounded-2xl bg-tape-soft p-4">
             {lining && (
-              <p className="flex justify-between">
+              <p className="flex justify-between text-sm">
                 <span>Lining ×2</span>
                 <span className="tabular-nums">{rm(price.base)}</span>
               </p>
             )}
             {rush && (
-              <p className="flex justify-between">
+              <p className="flex justify-between text-sm">
                 <span>Rush</span>
-                <span className="tabular-nums">RM 50.00</span>
+                <span className="tabular-nums">{rm(RUSH_FEE)}</span>
               </p>
             )}
             {addOns.length > 0 && (
-              <p className="flex justify-between">
+              <p className="flex justify-between text-sm">
                 <span>Add-ons</span>
                 <span className="tabular-nums">{rm(price.addOnsTotal)}</span>
               </p>
             )}
-            <p className="flex justify-between font-semibold border-t border-neutral-200 pt-1 mt-1">
-              <span>Total</span>
-              <span className="tabular-nums">{rm(price.total)}</span>
+            <p className="flex justify-between items-baseline mt-1">
+              <span className="text-sm font-semibold">Total</span>
+              <span className="text-[22px] font-extrabold tabular-nums">{rm(price.total)}</span>
             </p>
-            <p className="flex justify-between text-neutral-500">
+            <p className="flex justify-between text-[13px] font-medium text-muted mt-0.5">
               <span>Deposit 50%</span>
               <span className="tabular-nums">{rm(price.deposit)}</span>
             </p>
@@ -330,7 +338,7 @@ export default function OrdersPage() {
           <button
             type="submit"
             disabled={saving || !customerId}
-            className="w-full rounded-md bg-neutral-900 text-white py-2.5 text-base font-medium disabled:opacity-50"
+            className="h-[52px] w-full rounded-[14px] bg-plum text-white text-base font-semibold hover:bg-plum-dark disabled:opacity-50"
           >
             {saving ? "Saving…" : "Save order"}
           </button>
@@ -338,30 +346,32 @@ export default function OrdersPage() {
       )}
 
       {loading ? (
-        <p className="text-neutral-500">Loading…</p>
+        <p className="text-muted mt-5">Loading…</p>
       ) : (
-        <div className="space-y-6">
+        <div className="space-y-6 mt-5">
           {ORDER_STATUSES.map((s) => {
             const col = orders.filter((o) => o.status === s);
             if (col.length === 0) return null;
             return (
               <section key={s}>
-                <h2 className="text-sm font-semibold text-neutral-500 uppercase tracking-wide mb-2">
+                <h2 className="text-[13px] font-medium text-muted mb-2">
                   {STATUS_LABELS[s]} ({col.length})
                 </h2>
-                <ul className="divide-y divide-neutral-200 rounded-lg border border-neutral-200 bg-white">
+                <ul className="divide-y divide-line bg-card border border-line rounded-2xl">
                   {col.sort(prioritySort).map((order) => {
                     const last = order.status === "collected";
                     return (
-                      <li key={order.id} className="px-4 py-3 flex items-center justify-between gap-3">
+                      <li key={order.id} className="px-4 py-3.5 flex items-center justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="font-medium truncate">
-                            {customerName(order)}
+                          <p className="font-medium truncate flex items-center gap-2">
+                            <span className="truncate min-w-0">{customerName(order)}</span>
                             {order.rush && (
-                              <span className="ml-2 rounded-full bg-red-100 text-red-700 text-xs px-2 py-0.5">RUSH</span>
+                              <span className="shrink-0 px-2 py-0.5 rounded-full text-xs font-semibold bg-rush-soft text-rush">
+                                Rush
+                              </span>
                             )}
                           </p>
-                          <p className="text-sm text-neutral-500 truncate">
+                          <p className="text-sm text-muted truncate">
                             {GARMENT_LABELS[order.garment_type] ?? "Garment"}
                             {order.lining && " · lining"}
                             {order.price != null && ` · ${rm(order.price)}`}
@@ -371,9 +381,10 @@ export default function OrdersPage() {
                         {!last && (
                           <button
                             onClick={() => void advance(order)}
-                            className="shrink-0 rounded-full border border-neutral-300 px-3 py-1.5 text-sm font-medium hover:bg-neutral-100"
+                            disabled={busyId === order.id}
+                            className="shrink-0 h-11 px-4 rounded-full border border-line-strong bg-card text-ink text-sm font-semibold disabled:opacity-50"
                           >
-                            → Next
+                            {busyId === order.id ? "Saving…" : "Next"}
                           </button>
                         )}
                       </li>
@@ -383,17 +394,28 @@ export default function OrdersPage() {
               </section>
             );
           })}
-          {orders.length === 0 && (
-            <p className="text-neutral-500">No orders yet. Tap + New order to create one.</p>
+          {orders.length === 0 && !showForm && (
+            <div className="bg-card border border-line rounded-2xl p-4">
+              <p className="text-sm font-semibold">No orders yet.</p>
+              <p className="text-[13px] font-medium text-muted mt-1">Tap New order to start the first one.</p>
+            </div>
           )}
         </div>
       )}
 
-      <p className="mt-6 text-sm text-neutral-400">
-        Today&rsquo;s priority list lives on{" "}
-        <Link href="/today" className="underline">Today</Link>. Invoices open from{" "}
-        <Link href="/invoices" className="underline">Invoices</Link>.
+      <p className="mt-6 text-sm text-muted">
+        Today&rsquo;s priority list lives on <Link href="/today" className="font-semibold text-plum">Today</Link>.
+        Invoices open from <Link href="/invoices" className="font-semibold text-plum">Invoices</Link>.
       </p>
+
+      {!showForm && (
+        <button
+          onClick={() => setShowForm(true)}
+          className="h-[52px] w-full rounded-[14px] bg-plum text-white text-base font-semibold hover:bg-plum-dark mt-6"
+        >
+          New order
+        </button>
+      )}
     </div>
   );
 }

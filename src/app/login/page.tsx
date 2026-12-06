@@ -31,9 +31,10 @@ export default function LoginPage() {
 
   if (!isSupabaseConfigured) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-10">
-        <h1 className="text-2xl font-semibold mb-3">Ukur</h1>
-        <p className="text-sm text-amber-900 bg-amber-50 border border-amber-300 rounded-lg p-4">
+      <div className="mx-auto max-w-3xl px-4 py-5">
+        <h1 className="text-[28px] leading-tight font-extrabold tracking-tight">Ukur</h1>
+        <div className="tape w-40 mt-2 mb-6" aria-hidden="true" />
+        <p className="text-sm text-late bg-late-soft border border-line rounded-2xl p-4">
           Supabase is not configured. Add the keys to <code>.env.local</code>.
         </p>
       </div>
@@ -41,40 +42,53 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="text-2xl font-semibold mb-1">Ukur</h1>
-      <p className="text-sm text-neutral-500 mb-6">FADS Studio boutique manager</p>
+    <div className="mx-auto max-w-3xl px-4 py-5">
+      <h1 className="text-[28px] leading-tight font-extrabold tracking-tight text-plum">Ukur</h1>
+      <div className="tape w-40 mt-2" aria-hidden="true" />
+      <p className="text-[13px] font-medium text-muted mt-4 mb-6">FADS Studio boutique manager</p>
 
       <form
         onSubmit={(e) => {
           e.preventDefault();
           void signIn(email, password, "signin");
         }}
-        className="rounded-lg border border-neutral-200 bg-white p-4 space-y-3"
+        className="bg-card border border-line rounded-2xl p-4 space-y-4"
       >
-        <input
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="Email"
-          autoComplete="email"
-          required
-          className="w-full rounded-md border border-neutral-300 px-3 py-3 text-base"
-        />
-        <input
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="Password"
-          autoComplete="current-password"
-          required
-          className="w-full rounded-md border border-neutral-300 px-3 py-3 text-base"
-        />
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        <div className="space-y-1.5">
+          <label htmlFor="email" className="block text-[13px] font-medium text-muted">
+            Email
+          </label>
+          <input
+            id="email"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="Email"
+            autoComplete="email"
+            required
+            className="h-[52px] w-full rounded-xl border-[1.5px] border-line px-4 text-lg font-medium focus:border-plum outline-none focus-visible:ring-2 focus-visible:ring-plum/30"
+          />
+        </div>
+        <div className="space-y-1.5">
+          <label htmlFor="password" className="block text-[13px] font-medium text-muted">
+            Password
+          </label>
+          <input
+            id="password"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="Password"
+            autoComplete="current-password"
+            required
+            className="h-[52px] w-full rounded-xl border-[1.5px] border-line px-4 text-lg font-medium focus:border-plum outline-none focus-visible:ring-2 focus-visible:ring-plum/30"
+          />
+        </div>
+        {error && <p className="text-[13px] text-rush">{error}</p>}
         <button
           type="submit"
           disabled={busy !== null}
-          className="w-full rounded-md bg-neutral-900 text-white py-3 text-base font-medium disabled:opacity-50"
+          className="h-[52px] w-full rounded-[14px] bg-plum text-white text-base font-semibold hover:bg-plum-dark disabled:opacity-50"
         >
           {busy === "signin" ? "Signing in…" : "Sign in"}
         </button>
@@ -89,7 +103,7 @@ export default function LoginPage() {
           )
         }
         disabled={busy !== null}
-        className="mt-4 w-full rounded-md bg-green-600 text-white py-3.5 text-base font-semibold disabled:opacity-50"
+        className="mt-4 h-11 w-full rounded-full border border-line-strong bg-card text-ink text-sm font-semibold disabled:opacity-50"
       >
         {busy === "demo" ? "Opening the demo…" : "Try the demo"}
       </button>

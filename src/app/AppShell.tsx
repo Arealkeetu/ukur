@@ -27,14 +27,14 @@ function Header() {
   }
 
   return (
-    <header className="sticky top-0 z-10 bg-white border-b border-neutral-200">
-      <div className="mx-auto max-w-3xl px-4 h-12 flex items-center justify-between">
-        <Link href="/today" className="font-semibold tracking-tight">
+    <header className="sticky top-0 z-10 h-14 bg-card border-b border-line">
+      <div className="mx-auto max-w-3xl px-4 h-full flex items-center justify-between">
+        <Link href="/today" className="font-extrabold text-plum tracking-tight">
           Ukur
         </Link>
         <button
           onClick={() => void signOut()}
-          className="text-sm text-neutral-500 hover:text-neutral-900"
+          className="text-sm font-medium text-muted hover:text-ink"
         >
           Sign out
         </button>
@@ -47,7 +47,7 @@ function BottomNav() {
   const pathname = usePathname();
   if (pathname === "/login") return null;
   return (
-    <nav className="sticky bottom-0 z-10 bg-white border-t border-neutral-200">
+    <nav className="sticky bottom-0 z-10 bg-card border-t border-line shadow-[0_-4px_16px_rgba(36,26,46,0.06)] pb-[env(safe-area-inset-bottom)]">
       <div className="mx-auto max-w-3xl grid grid-cols-4">
         {navItems.map((item) => {
           const active = isNavActive(pathname, item.href);
@@ -55,8 +55,10 @@ function BottomNav() {
             <Link
               key={item.href}
               href={item.href}
-              className={`py-2.5 text-center text-sm font-medium ${
-                active ? "text-neutral-900" : "text-neutral-400"
+              className={`flex min-h-[44px] items-center justify-center mx-1 my-1 rounded-xl text-sm ${
+                active
+                  ? "bg-plum-soft text-plum font-bold"
+                  : "text-muted font-medium"
               }`}
             >
               {item.label}
@@ -72,9 +74,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <>
       <Header />
-      <main className="flex-1 pb-4">{children}</main>
+      <main className="flex-1 pb-24">{children}</main>
       {/* usePathname() is runtime-only, so the nav streams in after prerender. */}
-      <Suspense fallback={<div className="h-11" />}>
+      <Suspense fallback={<div className="h-16" />}>
         <BottomNav />
       </Suspense>
     </>
