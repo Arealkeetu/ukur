@@ -19,6 +19,8 @@ type InvoiceRow = Invoice & {
   payments?: Payment[];
 };
 
+const chip = "h-11 px-4 rounded-full text-sm font-semibold";
+
 function orderCustomer(row: InvoiceRow): { name: string; phone: string | null } {
   const cust = row.orders?.customers;
   return { name: cust?.name ?? "?", phone: cust?.phone ?? null };
@@ -154,9 +156,10 @@ export default function InvoicesPage() {
 
   if (!isSupabaseConfigured) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-10">
-        <h1 className="text-2xl font-semibold mb-3">Invoices</h1>
-        <p className="text-sm text-amber-900 bg-amber-50 border border-amber-300 rounded-lg p-4">
+      <div className="mx-auto max-w-3xl px-4 py-5">
+        <h1 className="text-[28px] leading-tight font-extrabold tracking-tight">Invoices</h1>
+        <div className="tape w-40 mt-2" aria-hidden="true" />
+        <p className="text-sm text-late bg-late-soft border border-line rounded-2xl p-4 mt-4">
           Supabase is not configured. Add keys to <code>.env.local</code>.
         </p>
       </div>
@@ -164,60 +167,62 @@ export default function InvoicesPage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-6">
-      <div className="flex items-center justify-between mb-3">
-        <h1 className="text-2xl font-semibold">Invoices</h1>
-        <button
-          onClick={() => setShowForm((v) => !v)}
-          disabled={invoicable.length === 0}
-          className="rounded-full bg-neutral-900 text-white px-4 py-2 text-sm font-medium hover:bg-neutral-700 disabled:opacity-40"
-        >
-          {showForm ? "Close" : "+ New invoice"}
-        </button>
-      </div>
+    <div className="mx-auto max-w-3xl px-4 py-5">
+      <h1 className="text-[28px] leading-tight font-extrabold tracking-tight">Invoices</h1>
+      <div className="tape w-40 mt-2" aria-hidden="true" />
 
-      {error && <p className="text-sm text-red-600 mb-3">{error}</p>}
+      {error && <p className="text-sm text-rush mt-4">{error}</p>}
 
       {showForm && (
-        <form onSubmit={createInvoice} className="mb-6 rounded-lg border border-neutral-200 bg-white p-4 space-y-3">
-          <select
-            value={orderId}
-            onChange={(e) => pickOrder(e.target.value)}
-            required
-            className="w-full rounded-md border border-neutral-300 px-3 py-2 text-base bg-white"
-          >
-            <option value="">Choose order…</option>
-            {invoicable.map((o) => (
-              <option key={o.id} value={o.id}>
-                {customerName(o)} — {GARMENT_LABELS[o.garment_type] ?? "Garment"} — {STATUS_LABELS[o.status]}
-              </option>
-            ))}
-          </select>
-          <input
-            type="number"
-            inputMode="decimal"
-            min="0"
-            step="0.01"
-            value={total}
-            onChange={(e) => setTotal(e.target.value)}
-            placeholder="Total (RM)"
-            required
-            className="w-full rounded-md border border-neutral-300 px-3 py-2 text-base"
-          />
-          <input
-            type="number"
-            inputMode="decimal"
-            min="0"
-            step="0.01"
-            value={deposit}
-            onChange={(e) => setDeposit(e.target.value)}
-            placeholder="Deposit due (RM) — 50% suggested"
-            className="w-full rounded-md border border-neutral-300 px-3 py-2 text-base"
-          />
+        <form onSubmit={createInvoice} className="mt-5 bg-card border border-line rounded-2xl p-4 space-y-4">
+          <div className="space-y-1.5">
+            <label htmlFor="i-order" className="block text-[13px] font-medium text-muted">Order</label>
+            <select
+              id="i-order"
+              value={orderId}
+              onChange={(e) => pickOrder(e.target.value)}
+              required
+              className="h-[52px] w-full rounded-xl border-[1.5px] border-line px-4 text-lg font-medium bg-card focus:border-plum outline-none focus-visible:ring-2 focus-visible:ring-plum/30"
+            >
+              <option value="">Choose order…</option>
+              {invoicable.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {customerName(o)} — {GARMENT_LABELS[o.garment_type] ?? "Garment"} — {STATUS_LABELS[o.status]}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="space-y-1.5">
+            <label htmlFor="i-total" className="block text-[13px] font-medium text-muted">Total (RM)</label>
+            <input
+              id="i-total"
+              type="text"
+              inputMode="decimal"
+              value={total}
+              onChange={(e) => setTotal(e.target.value)}
+              placeholder="e.g. 80.00"
+              required
+              className="h-[52px] w-full rounded-xl border-[1.5px] border-line px-4 text-lg font-medium focus:border-plum outline-none focus-visible:ring-2 focus-visible:ring-plum/30"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <label htmlFor="i-deposit" className="block text-[13px] font-medium text-muted">
+              Deposit due (RM) — 50% suggested
+            </label>
+            <input
+              id="i-deposit"
+              type="text"
+              inputMode="decimal"
+              value={deposit}
+              onChange={(e) => setDeposit(e.target.value)}
+              placeholder="e.g. 40.00"
+              className="h-[52px] w-full rounded-xl border-[1.5px] border-line px-4 text-lg font-medium focus:border-plum outline-none focus-visible:ring-2 focus-visible:ring-plum/30"
+            />
+          </div>
           <button
             type="submit"
             disabled={saving || !orderId}
-            className="w-full rounded-md bg-neutral-900 text-white py-2.5 text-base font-medium disabled:opacity-50"
+            className="h-[52px] w-full rounded-[14px] bg-plum text-white text-base font-semibold hover:bg-plum-dark disabled:opacity-50"
           >
             {saving ? "Saving…" : "Create invoice"}
           </button>
@@ -225,70 +230,93 @@ export default function InvoicesPage() {
       )}
 
       {payFor && (
-        <form onSubmit={recordPayment} className="mb-6 rounded-lg border border-green-300 bg-green-50 p-4 space-y-3">
-          <p className="text-sm font-medium">
-            Record payment for {payFor.number} — balance {rm(balance(payFor, payFor.payments ?? []))}
+        <form onSubmit={recordPayment} className="mt-5 bg-ok-soft border border-line rounded-2xl p-4 space-y-4">
+          <p className="text-sm font-semibold">
+            Record payment for {payFor.number} — balance{" "}
+            <span className="tabular-nums">{rm(balance(payFor, payFor.payments ?? []))}</span>
           </p>
-          <input
-            type="number"
-            inputMode="decimal"
-            min="0"
-            step="0.01"
-            value={payAmount}
-            onChange={(e) => setPayAmount(e.target.value)}
-            placeholder="Amount (RM)"
-            required
-            className="w-full rounded-md border border-neutral-300 px-3 py-2 text-base"
-          />
-          <select
-            value={payMethod}
-            onChange={(e) => setPayMethod(e.target.value as PaymentMethod)}
-            className="w-full rounded-md border border-neutral-300 px-3 py-2 text-base bg-white"
-          >
-            {PAYMENT_METHODS.map((m) => (
-              <option key={m.value} value={m.value}>
-                {m.label}
-              </option>
-            ))}
-          </select>
-          <div className="flex gap-2">
-            <button type="submit" className="flex-1 rounded-md bg-green-700 text-white py-2.5 text-base font-medium">
-              Save payment
-            </button>
-            <button
-              type="button"
-              onClick={() => setPayFor(null)}
-              className="rounded-md border border-neutral-300 bg-white px-4 py-2.5 text-base"
-            >
-              Cancel
-            </button>
+          <div className="space-y-1.5">
+            <label htmlFor="i-amount" className="block text-[13px] font-medium text-muted">Amount (RM)</label>
+            <input
+              id="i-amount"
+              type="text"
+              inputMode="decimal"
+              value={payAmount}
+              onChange={(e) => setPayAmount(e.target.value)}
+              placeholder="e.g. 40.00"
+              required
+              className="h-[52px] w-full rounded-xl border-[1.5px] border-line px-4 text-lg font-medium focus:border-plum outline-none focus-visible:ring-2 focus-visible:ring-plum/30"
+            />
           </div>
+          <div className="space-y-1.5">
+            <p className="text-[13px] font-medium text-muted">Method</p>
+            <div className="flex flex-wrap gap-2">
+              {PAYMENT_METHODS.map((m) => (
+                <button
+                  key={m.value}
+                  type="button"
+                  onClick={() => setPayMethod(m.value)}
+                  aria-pressed={payMethod === m.value}
+                  className={`${chip} ${
+                    payMethod === m.value ? "bg-plum-soft text-plum" : "border border-line-strong bg-card text-ink"
+                  }`}
+                >
+                  {m.label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <button
+            type="submit"
+            className="h-[52px] w-full rounded-[14px] bg-plum text-white text-base font-semibold hover:bg-plum-dark"
+          >
+            Save payment
+          </button>
+          <button
+            type="button"
+            onClick={() => setPayFor(null)}
+            className={`h-11 w-full ${chip} border border-line-strong bg-card text-ink`}
+          >
+            Cancel
+          </button>
         </form>
       )}
 
       {loading ? (
-        <p className="text-neutral-500">Loading…</p>
+        <p className="text-muted mt-5">Loading…</p>
       ) : rows.length === 0 ? (
-        <p className="text-neutral-500">
-          No invoices yet. Create an order first, then tap + New invoice.
-        </p>
+        <div className="bg-card border border-line rounded-2xl p-4 mt-5">
+          <p className="text-sm font-semibold">No invoices yet.</p>
+          <p className="text-[13px] font-medium text-muted mt-1">
+            Create an order first, then tap New invoice.
+          </p>
+        </div>
       ) : (
-        <ul className="space-y-3">
+        <ul className="space-y-3 mt-5">
           {rows.map((row) => {
             const payments = row.payments ?? [];
             const cust = orderCustomer(row);
             const bal = balance(row, payments);
             const depositPaid = paidTotal(payments) >= Number(row.deposit_due) && Number(row.deposit_due) > 0;
             return (
-              <li key={row.id} className="rounded-lg border border-neutral-200 bg-white p-4">
+              <li key={row.id} className="bg-card border border-line rounded-2xl p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="font-medium">{row.number}</p>
-                    <p className="text-sm text-neutral-500">
-                      {cust.name} · {GARMENT_LABELS[row.orders?.garment_type] ?? "Garment"} · {rm(row.total)}
+                    <p className="font-medium tabular-nums">{row.number}</p>
+                    <p className="text-sm text-muted truncate">
+                      {cust.name} · {GARMENT_LABELS[row.orders?.garment_type] ?? "Garment"} ·{" "}
+                      <span className="tabular-nums">{rm(row.total)}</span>
                     </p>
-                    <p className={`text-sm ${bal <= 0 ? "text-green-700" : "text-neutral-600"}`}>
-                      {bal <= 0 ? "Paid in full ✓" : `Deposit ${rm(row.deposit_due)} · Balance ${rm(bal)}`}
+                    <p className="text-sm">
+                      {bal <= 0 ? (
+                        <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-ok-soft text-ok">
+                          Paid in full
+                        </span>
+                      ) : (
+                        <span className="tabular-nums text-muted">
+                          Deposit {rm(row.deposit_due)} · Balance {rm(bal)}
+                        </span>
+                      )}
                     </p>
                   </div>
                   <div className="flex flex-col gap-2 shrink-0">
@@ -302,9 +330,9 @@ export default function InvoicesPage() {
                       )}
                       target="_blank"
                       rel="noreferrer"
-                      className="rounded-full bg-green-600 text-white px-3 py-1.5 text-sm font-medium text-center"
+                      className="h-11 px-4 rounded-full bg-whatsapp text-white text-sm font-semibold flex items-center justify-center"
                     >
-                      Share on WhatsApp
+                      WhatsApp
                     </a>
                     {bal > 0 && (
                       <button
@@ -312,7 +340,7 @@ export default function InvoicesPage() {
                           setPayFor(row);
                           setPayAmount(String(bal));
                         }}
-                        className="rounded-full border border-neutral-300 px-3 py-1.5 text-sm font-medium hover:bg-neutral-100"
+                        className="h-11 px-4 rounded-full border border-line-strong bg-card text-ink text-sm font-semibold"
                       >
                         {depositPaid ? "Record balance" : "Record deposit"}
                       </button>
@@ -320,7 +348,7 @@ export default function InvoicesPage() {
                   </div>
                 </div>
                 {payments.length > 0 && (
-                  <p className="mt-2 text-xs text-neutral-400">
+                  <p className="mt-2 text-[13px] font-medium text-muted tabular-nums">
                     Paid so far: {payments.map((p) => `${p.kind} ${rm(p.amount)} (${p.method})`).join(", ")}
                   </p>
                 )}
@@ -330,9 +358,19 @@ export default function InvoicesPage() {
         </ul>
       )}
 
-      <p className="mt-6 text-sm text-neutral-400">
-        Orders live on the <Link href="/orders" className="underline">Orders page</Link>.
+      <p className="mt-6 text-sm text-muted">
+        Orders live on the <Link href="/orders" className="font-semibold text-plum">Orders page</Link>.
       </p>
+
+      {!showForm && (
+        <button
+          onClick={() => setShowForm(true)}
+          disabled={invoicable.length === 0}
+          className="h-[52px] w-full rounded-[14px] bg-plum text-white text-base font-semibold hover:bg-plum-dark disabled:opacity-50 mt-6"
+        >
+          New invoice
+        </button>
+      )}
     </div>
   );
 }
