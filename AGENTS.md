@@ -34,3 +34,11 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - Mobile first: must work on a phone.
 - Don't commit or push unless asked.
 - Run `npm run build` and `npm test` before saying a task is done.
+
+## Vault logging rule (user requirement)
+
+Whenever anything major or new is added to this repo (new feature, new page, new schema/table, deployment, architectural decision), log it in the UkurVault:
+
+- Update `02-projects/ukur-boutique/overview.md` (status / done list / data model) via the ukur-vault MCP tools.
+- Optionally create a dedicated note under `02-projects/ukur-boutique/` for bigger items, with [[wikilinks]] back to the overview.
+- Never put real customer data in the vault — made-up examples only.
