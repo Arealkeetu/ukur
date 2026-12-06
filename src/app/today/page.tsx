@@ -12,7 +12,6 @@ import {
   todayISO,
   type Order,
 } from "@/lib/orders";
-import { priceOf, rm, DEPOSIT_RATE } from "@/lib/pricing";
 import { waHref } from "@/lib/invoice";
 
 type TodayRow = Omit<Order, "customers"> & {
@@ -99,9 +98,7 @@ export default function TodayPage() {
     (o) => o.status === "measured" || o.status === "cutting" || o.status === "sewing"
   ).length;
   const fittingsCount = todayOrders.filter((o) => o.status === "fitting").length;
-  const toCollect = active
-    .filter((o) => o.status === "ready" || o.status === "fitting")
-    .reduce((sum, o) => sum + totalDue(o) * (1 - DEPOSIT_RATE), 0);
+  const readyCount = active.filter((o) => o.status === "ready").length;
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-5">
@@ -120,7 +117,7 @@ export default function TodayPage() {
 
       {error && <p className="text-sm text-rush mt-4">{error}</p>}
 
-      <div className="grid grid-cols-[1fr_1fr_1.25fr] gap-3 mt-5">
+      <div className="grid grid-cols-3 gap-3 mt-5">
         <div className="rounded-2xl p-3 bg-tape-soft">
           <p className="text-[22px] font-extrabold tabular-nums">{toSewCount}</p>
           <p className="text-[13px] font-medium text-muted">to sew</p>
@@ -130,8 +127,8 @@ export default function TodayPage() {
           <p className="text-[13px] font-medium text-muted">fittings</p>
         </div>
         <div className="rounded-2xl p-3 bg-card border border-line">
-          <p className="text-[22px] font-extrabold tabular-nums">{toCollect.toFixed(2)}</p>
-          <p className="text-[13px] font-medium text-muted">RM to collect</p>
+          <p className="text-[22px] font-extrabold tabular-nums">{readyCount}</p>
+          <p className="text-[13px] font-medium text-muted">ready to collect</p>
         </div>
       </div>
 
@@ -219,16 +216,6 @@ function WhatsAppButton({ order }: { order: TodayRow }) {
       {sent ? "Sent" : "WhatsApp"}
     </a>
   );
-}
-
-function totalDue(order: Order): number {
-  return priceOf({
-    garmentType: order.garment_type,
-    lining: order.lining,
-    rush: order.rush,
-    basePrice: order.price,
-    addOns: order.add_ons ?? [],
-  }).total;
 }
 
 function overdue(dueDate: string, today: string): number {
