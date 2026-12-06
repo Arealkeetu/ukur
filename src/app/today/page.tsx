@@ -120,7 +120,7 @@ export default function TodayPage() {
 
       {error && <p className="text-sm text-rush mt-4">{error}</p>}
 
-      <div className="grid grid-cols-3 gap-3 mt-5">
+      <div className="grid grid-cols-[1fr_1fr_1.25fr] gap-3 mt-5">
         <div className="rounded-2xl p-3 bg-tape-soft">
           <p className="text-[22px] font-extrabold tabular-nums">{toSewCount}</p>
           <p className="text-[13px] font-medium text-muted">to sew</p>
@@ -130,8 +130,8 @@ export default function TodayPage() {
           <p className="text-[13px] font-medium text-muted">fittings</p>
         </div>
         <div className="rounded-2xl p-3 bg-card border border-line">
-          <p className="text-[22px] font-extrabold tabular-nums">{rm(toCollect)}</p>
-          <p className="text-[13px] font-medium text-muted">to collect</p>
+          <p className="text-[22px] font-extrabold tabular-nums">{toCollect.toFixed(2)}</p>
+          <p className="text-[13px] font-medium text-muted">RM to collect</p>
         </div>
       </div>
 
