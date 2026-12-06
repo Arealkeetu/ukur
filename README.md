@@ -32,7 +32,7 @@ Built for ILMUcode: Jom Bina (YTL AI Labs, 1–8 Dec 2026), for one of our mums.
 | **Calendar**: month view of fittings and due dates, full days marked (she sews max 1 piece a day) | #6 | open |
 | **Cutting plan: fabric needed** (`/cutting`): 45" → 4 m, 60" → 3.5 m, motif → +1 m | #7 | open |
 | **"Try the demo" on the live site**: add `NEXT_PUBLIC_DEMO_EMAIL` and `NEXT_PUBLIC_DEMO_PASSWORD` in Vercel (values from Zapan), then **Redeploy** (`NEXT_PUBLIC_` values are baked in at build time) | — | Airil (Vercel owner) |
-| **UI/UX pass**: every page checked on an Android and an iPhone | — | open |
+| **UI/UX pass: the new Atelier look** (DESIGN.md: plum, tape yellow, Plus Jakarta Sans) on every existing page, then checked on an Android and an iPhone. Ask Zapan for the prompt | — | open |
 | **2-min demo video** (demo account only) | — | open |
 | Review + merge, Mum's own account, Mum uses it (Mon 7, after 3:30 pm) | — | Zapan |
 
