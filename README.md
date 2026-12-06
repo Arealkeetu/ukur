@@ -25,15 +25,16 @@ Built for ILMUcode: Jom Bina (YTL AI Labs, 1–8 Dec 2026), for one of our mums.
 | ★ Payments + invoice | Invoice with auto number (INV-2026-0001), price from the order, 50% deposit suggested, payments (QR/transfer/cash), balance on collection, "Share on WhatsApp" with a ready-made simple-Malay message | `src/app/invoices`, `src/lib/invoice.ts` |
 | Pricing maths | Unit-tested: moden RM80, Pahang RM70, lining ×2, rush +RM50, add-ons, 50% deposit (`npm test`) | `src/lib/pricing.test.ts` |
 
-### Next up 🔜 (assigned 6 Dec — push your branch by **Mon 7 Dec 10 am**)
+### Next up 🔜 (open: claim one in the design doc's Who column or comment "taking this" on its issue; push your branch by **Mon 7 Dec 10 am**)
 
-| Task | Who | Issue |
+| Task | Issue | Who |
 |---|---|---|
-| **Calendar**: month view of fittings and due dates, full days marked (she sews max 1 piece a day) | Airil | #6 |
-| **Cutting plan: fabric needed** (`/cutting`): 45" → 4 m, 60" → 3.5 m, motif → +1 m | Izzah | #7 |
-| **"Try the demo" on the live site**: add `NEXT_PUBLIC_DEMO_EMAIL` and `NEXT_PUBLIC_DEMO_PASSWORD` in Vercel (values from Zapan), then **Redeploy** (`NEXT_PUBLIC_` values are baked in at build time) | Airil | — |
-| **Phone check** of every page (Android + iPhone) and the **2-min demo video** storyboard (demo account only) | Alya | — |
-| Review + merge, Mum's own account, Mum uses it (Mon 7, after 3:30 pm) | Zapan | — |
+| **Calendar**: month view of fittings and due dates, full days marked (she sews max 1 piece a day) | #6 | open |
+| **Cutting plan: fabric needed** (`/cutting`): 45" → 4 m, 60" → 3.5 m, motif → +1 m | #7 | open |
+| **"Try the demo" on the live site**: add `NEXT_PUBLIC_DEMO_EMAIL` and `NEXT_PUBLIC_DEMO_PASSWORD` in Vercel (values from Zapan), then **Redeploy** (`NEXT_PUBLIC_` values are baked in at build time) | — | Airil (Vercel owner) |
+| **UI/UX pass**: every page checked on an Android and an iPhone | — | open |
+| **2-min demo video** (demo account only) | — | open |
+| Review + merge, Mum's own account, Mum uses it (Mon 7, after 3:30 pm) | — | Zapan |
 
 **Cut (not enough time to do well):** the cutting plan's marking sheet, and invoice polish.
 
@@ -70,7 +71,8 @@ No separate Express server.
 - **Izzah**
 - **Zapan** — foundation, merges, real-user proof
 
-Tasks are assigned in **Next up** above (GitHub issues #6 and #7).
+Open tasks are listed in **Next up** above. Claim one by putting your name in the design
+doc's Who column, or commenting "taking this" on its GitHub issue.
 
 ## How we work
 
