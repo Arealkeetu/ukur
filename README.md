@@ -9,7 +9,7 @@ Built for ILMUcode: Jom Bina (YTL AI Labs, 1–8 Dec 2026), for one of our mums.
 
 **Live:** https://ukur-eight.vercel.app (tap "Try the demo")
 
-## Status (updated 5 Dec)
+## Status (updated 6 Dec)
 
 ### Done ✅
 
@@ -25,24 +25,19 @@ Built for ILMUcode: Jom Bina (YTL AI Labs, 1–8 Dec 2026), for one of our mums.
 | ★ Payments + invoice | Invoice with auto number (INV-2026-0001), price from the order, 50% deposit suggested, payments (QR/transfer/cash), balance on collection, "Share on WhatsApp" with a ready-made simple-Malay message | `src/app/invoices`, `src/lib/invoice.ts` |
 | Pricing maths | Unit-tested: moden RM80, Pahang RM70, lining ×2, rush +RM50, add-ons, 50% deposit (`npm test`) | `src/lib/pricing.test.ts` |
 
-### Next up 🔜 (claim one in the design doc's Who column or its GitHub issue)
+### Next up 🔜 (assigned 6 Dec — push your branch by **Mon 7 Dec 10 am**)
 
-1. **Calendar** — month/week view of fittings, collections and due dates; marks
-   days already full (she sews max 1 piece a day; fitting is 2–3 days before due date).
-2. **Payments + invoice polish** (issue #3 remainder).
-3. **Cutting plan: fabric needed** (`/cutting`, issue #4) — 45" → 4 m,
-   60" → 3.5 m, +1 m for a motif, more for bigger sizes.
-4. **Cutting plan: marking sheet** — kurung moden + Pahang marks per piece with
-   her allowances (¾" seams, 1" hem).
-5. **"Try the demo" on the live site** — live at https://ukur-eight.vercel.app
-   (public, connected to the team Supabase). The demo button doesn't work there
-   yet: `NEXT_PUBLIC_DEMO_EMAIL` and `NEXT_PUBLIC_DEMO_PASSWORD` are missing in
-   Vercel. Airil: add both (values from Zapan), then **Redeploy**, because
-   `NEXT_PUBLIC_` values are baked in at build time. Real orders from Mum on
-   Mon 7 (her own account, not the demo one).
-6. **UI/UX pass** and **2-min demo video** + photos of Mum using it (Mon 7).
+| Task | Who | Issue |
+|---|---|---|
+| **Calendar**: month view of fittings and due dates, full days marked (she sews max 1 piece a day) | Airil | #6 |
+| **Cutting plan: fabric needed** (`/cutting`): 45" → 4 m, 60" → 3.5 m, motif → +1 m | Izzah | #7 |
+| **"Try the demo" on the live site**: add `NEXT_PUBLIC_DEMO_EMAIL` and `NEXT_PUBLIC_DEMO_PASSWORD` in Vercel (values from Zapan), then **Redeploy** (`NEXT_PUBLIC_` values are baked in at build time) | Airil | — |
+| **Phone check** of every page (Android + iPhone) and the **2-min demo video** storyboard (demo account only) | Alya | — |
+| Review + merge, Mum's own account, Mum uses it (Mon 7, after 3:30 pm) | Zapan | — |
 
-## Features (all five committed for 8 Dec)
+**Cut (not enough time to do well):** the cutting plan's marking sheet, and invoice polish.
+
+## Features (for 8 Dec)
 
 | Feature | What it does |
 |---|---|
@@ -50,7 +45,7 @@ Built for ILMUcode: Jom Bina (YTL AI Labs, 1–8 Dec 2026), for one of our mums.
 | Orders + Today | What's due first, and why: rush first, then overdue, then due today, with one-tap stage advance |
 | Calendar | Fittings, collections, due dates; she sews max 1 piece a day; fitting is 2–3 days before the due date |
 | Payments + invoice | Moden RM80, Pahang RM70, lining ×2, rush +RM50, add-ons; 50% deposit, balance on collection; invoice shared on WhatsApp |
-| Cutting plan | Her marks per piece with allowances, and how much fabric to bring |
+| Cutting plan | How much fabric to bring, from her rule (the per-piece marking sheet is cut) |
 
 ## Design doc
 
@@ -75,11 +70,7 @@ No separate Express server.
 - **Izzah**
 - **Zapan** — foundation, merges, real-user proof
 
-Tasks to claim, each after this foundation: Customer page + measurements;
-Orders + Today; Calendar; Payments + invoice; Cutting plan: fabric needed;
-Cutting plan: marking sheet; UI/UX pass; Demo video.
-Claim one by putting your name in the design doc's Who column, or commenting
-"taking this" on its GitHub issue.
+Tasks are assigned in **Next up** above (GitHub issues #6 and #7).
 
 ## How we work
 
@@ -89,7 +80,7 @@ Claim one by putting your name in the design doc's Who column, or commenting
 - Small commits.
 - When it works, push your branch and post in the group; **Zapan reviews and
   merges it into `main`** (main deploys to Vercel by itself).
-- Last commit by **Mon 7 Dec 11:59 pm**.
+- Push by **Mon 7 Dec 10 am**; features merged by 12 pm; last commit by **Mon 7 Dec 11:59 pm**.
 
 ## Rules
 
