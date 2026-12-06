@@ -18,6 +18,9 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## Project context
 
+- **Before building or changing any page, read `DESIGN.md`** (the look, phone
+  rules, words) and match it.
+
 - The app: **Ukur**, a phone-first boutique manager for one real tailor — FADS
   Studio, which sews baju kurung moden and kurung Pahang. Built for ILMUcode:
   Jom Bina (1–8 Dec 2026).

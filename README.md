@@ -48,6 +48,11 @@ Built for ILMUcode: Jom Bina (YTL AI Labs, 1–8 Dec 2026), for one of our mums.
 | Payments + invoice | Moden RM80, Pahang RM70, lining ×2, rush +RM50, add-ons; 50% deposit, balance on collection; invoice shared on WhatsApp |
 | Cutting plan | How much fabric to bring, from her rule (the per-piece marking sheet is cut) |
 
+## Design rules
+
+`DESIGN.md` has the look (classes to copy), phone rules and wording. ILMUcode reads
+it through `AGENTS.md`; check your page against it before you push.
+
 ## Design doc
 
 The team's vision, screen mockups, tasks and timeline live in the Google Doc
