@@ -19,7 +19,7 @@ Built for ILMUcode: Jom Bina (YTL AI Labs, 1–8 Dec 2026), for one of our mums.
 | Login & security | Email/password login with a "Try the demo" button, session refresh, signed-out users redirected to `/login`, sign-out in the header. Row-level security on every table (each user sees only their own rows) | `src/proxy.ts`, `src/app/login`, `src/lib/supabase/` |
 | Database | All 5 tables via `supabase/schema.sql` (customers, measurement_sets, orders, invoices, payments) with owner_id + RLS, per-user invoice numbers, grants to authenticated only, nothing at all for signed-out visitors (anon) | `supabase/` |
 | Team Supabase | Live in Airil's Supabase org (project **Boutique**): schema run, demo account `demo@ukur.app` created, demo data from `seed.sql` loaded (6 made-up customers, 8 orders, 6 invoices, 5 deposits). "Try the demo" tested 5 Dec | Supabase dashboard |
-| Look | Always-light theme (the starter's dark mode made text unreadable on phones in dark mode) | `src/app/globals.css` |
+| Look | **Atelier** (6 Dec): plum, tape-measure yellow, linen ground, Plus Jakarta Sans, on every page; always light. Rules in `DESIGN.md` | `src/app/globals.css`, `src/app/layout.tsx` |
 | ★ Customers | List + add customers, WhatsApp "Chat" button, customer page with the 23 measurements in inches (quarters allowed), past measurement sets, "Re-measure?" after 2 months | `src/app/customers` |
 | ★ Orders + Today | New-order form with garment, lining, rush and add-ons, live price; Today tab: rush first, then overdue, then due today, one-tap "→ Next" through stages; board of all orders by stage | `src/app/today`, `src/app/orders`, `src/lib/pricing.ts` |
 | ★ Payments + invoice | Invoice with auto number (INV-2026-0001), price from the order, 50% deposit suggested, payments (QR/transfer/cash), balance on collection, "Share on WhatsApp" with a ready-made simple-Malay message | `src/app/invoices`, `src/lib/invoice.ts` |
@@ -29,10 +29,10 @@ Built for ILMUcode: Jom Bina (YTL AI Labs, 1–8 Dec 2026), for one of our mums.
 
 | Task | Issue | Who |
 |---|---|---|
-| **Calendar**: month view of fittings and due dates, full days marked (she sews max 1 piece a day) | #6 | open |
+| **Calendar** (use the DESIGN.md classes): month view of fittings and due dates, full days marked (she sews max 1 piece a day) | #6 | open |
 | **Cutting plan: fabric needed** (`/cutting`): 45" → 4 m, 60" → 3.5 m, motif → +1 m | #7 | open |
 | **"Try the demo" on the live site**: add `NEXT_PUBLIC_DEMO_EMAIL` and `NEXT_PUBLIC_DEMO_PASSWORD` in Vercel (values from Zapan), then **Redeploy** (`NEXT_PUBLIC_` values are baked in at build time) | — | Airil (Vercel owner) |
-| **UI/UX pass: the new Atelier look** (DESIGN.md: plum, tape yellow, Plus Jakarta Sans) on every existing page, then checked on an Android and an iPhone. Ask Zapan for the prompt | — | open |
+| **Phone check** of every page on an Android and an iPhone (the Atelier look is merged) | — | open |
 | **2-min demo video** (demo account only) | — | open |
 | Review + merge, Mum's own account, Mum uses it (Mon 7, after 3:30 pm) | — | Zapan |
 
