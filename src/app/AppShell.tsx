@@ -10,6 +10,7 @@ const navItems = [
   { href: "/customers", label: "Customers" },
   { href: "/orders", label: "Orders" },
   { href: "/calendar", label: "Calendar" },
+  { href: "/cutting", label: "Cutting" },
 ];
 
 function isNavActive(pathname: string, href: string): boolean {
@@ -48,7 +49,7 @@ function BottomNav() {
   if (pathname === "/login") return null;
   return (
     <nav className="sticky bottom-0 z-10 bg-card border-t border-line shadow-[0_-4px_16px_rgba(36,26,46,0.06)] pb-[env(safe-area-inset-bottom)]">
-      <div className="mx-auto max-w-3xl grid grid-cols-4">
+      <div className="mx-auto max-w-3xl grid grid-cols-5">
         {navItems.map((item) => {
           const active = isNavActive(pathname, item.href);
           return (
