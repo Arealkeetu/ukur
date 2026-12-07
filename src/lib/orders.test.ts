@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ORDER_STATUSES, prevStatus, isActive, type Order } from "@/lib/orders";
+import { ORDER_STATUSES, prevStatus, isActive, todayISO, type Order } from "@/lib/orders";
 
 describe("prevStatus", () => {
   it("null for the first stage", () => {
@@ -18,6 +18,16 @@ describe("prevStatus", () => {
 
   it("collected rolls back to ready", () => {
     expect(prevStatus("collected")).toBe("ready");
+  });
+});
+
+describe("todayISO", () => {
+  it("uses the local date in the small hours (2:30 am)", () => {
+    expect(todayISO(new Date(2026, 11, 8, 2, 30))).toBe("2026-12-08");
+  });
+
+  it("uses the local date at the end of the day (11:59 pm)", () => {
+    expect(todayISO(new Date(2026, 0, 5, 23, 59))).toBe("2026-01-05");
   });
 });
 
