@@ -13,6 +13,18 @@ Built for ILMUcode: Jom Bina (YTL AI Labs, 1–8 Dec 2026), for one of our mums.
 
 **All five features are in `main` and live.** Only the marking sheet and invoice polish are cut.
 
+**7 Dec night, Mum's feedback round (PRs #19–#25, built in ILMUcode):**
+- **Home** dashboard (the Today tab): *Focus now* (late → rush → due ≤ 2 days → fitting today → ready to collect), tappable tiles, quick actions, next 7 days.
+- **Every order opens** `/orders/<id>`: see and edit everything (garment, lining, rush, dates, stage, price, notes), payments, delete (asks first). **‹ Back / Next ›** stage stepper, and **Undo** for 6 s after Next on the lists.
+- **Editable total**: starts at the usual price, Mum can type her own; "Use usual price" resets it.
+- **Days left** on every order ("2 days late", "Due today", "3 days left"); **dates d/m/y** everywhere (`src/lib/dates.ts`).
+- **Collected** orders leave the board, kept under "Show collected (N)".
+- **Calendar** like Google's month view: name chips per day coloured by phase (Fitting, Due, Ready, Late, Rush edge) with a legend in words; tap a day for its details.
+- **Customers**: edit details, list of their orders, **in / cm** switch (always saved in inches).
+- **Navigation**: icons on the tabs, back links on sub-pages, Invoices one tap from Home, everything links to where you can edit it.
+- **Login fix**: after Sign in it now goes to Home (it used to stay on /login).
+- Checked at 360 and 375 px against `DESIGN.md` (tap targets, no sideways scroll, input sizes): clean; 47 tests pass.
+
 ### Done ✅
 
 | Area | What's in | Where |
@@ -142,7 +154,8 @@ signed-in user only sees their own rows.
 | Route | What |
 |---|---|
 | `/login` | email + password sign-in, "Try the demo" button |
-| `/today` | Today's priority list: rush first, then overdue, then due today |
+| `/today` | **Home**: Focus now, tiles, quick actions, next 7 days |
+| `/orders/[id]` | one order: see + edit everything, Back/Next stage, payments, delete |
 | `/customers` | customer list, add form, WhatsApp chat |
 | `/customers/[id]` | her details, 23-measurement form (inches), past sets, re-measure prompt |
 | `/orders` | stage board, new order with garment/lining/rush/add-ons and live price |
