@@ -3,6 +3,10 @@
 import { useState } from "react";
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
+const DEMO_EMAIL = process.env.NEXT_PUBLIC_DEMO_EMAIL ?? "";
+const DEMO_PASSWORD = process.env.NEXT_PUBLIC_DEMO_PASSWORD ?? "";
+const HAS_DEMO = DEMO_EMAIL !== "" && DEMO_PASSWORD !== "";
+
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -93,19 +97,15 @@ export default function LoginPage() {
         </button>
       </form>
 
-      <button
-        onClick={() =>
-          void signIn(
-            process.env.NEXT_PUBLIC_DEMO_EMAIL ?? "",
-            process.env.NEXT_PUBLIC_DEMO_PASSWORD ?? "",
-            "demo"
-          )
-        }
-        disabled={busy !== null}
-        className="mt-4 h-11 w-full rounded-full border border-line-strong bg-card text-ink text-sm font-semibold disabled:opacity-50"
-      >
-        {busy === "demo" ? "Opening the demo…" : "Try the demo"}
-      </button>
+      {HAS_DEMO && (
+        <button
+          onClick={() => void signIn(DEMO_EMAIL, DEMO_PASSWORD, "demo")}
+          disabled={busy !== null}
+          className="mt-4 h-11 w-full rounded-full border border-line-strong bg-card text-ink text-sm font-semibold disabled:opacity-50"
+        >
+          {busy === "demo" ? "Opening the demo…" : "Try the demo"}
+        </button>
+      )}
     </div>
   );
 }
