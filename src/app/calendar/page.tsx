@@ -44,6 +44,15 @@ const BADGE_CLASSES: Record<Phase, string> = {
   Late: "bg-late-soft text-late",
 };
 
+// Legend swatches need a border in the phase colour to be readable against
+// the soft backgrounds (DESIGN.md "Swatch").
+const LEGEND_SWATCH_CLASSES: Record<Phase, string> = {
+  Fitting: "border border-ink/40 bg-tape-soft",
+  Due: "border border-plum bg-plum-soft",
+  Ready: "border border-ok bg-ok-soft",
+  Late: "border border-late bg-late-soft",
+};
+
 function phaseOf(order: CalendarRow, kind: "fitting" | "due", iso: string, todayIso: string): Phase {
   if (kind === "fitting") return "Fitting";
   if (order.status === "ready") return "Ready";
@@ -81,6 +90,11 @@ function buildMonth(year: number, month: number, orders: CalendarRow[], todayIso
       events,
       isToday: iso === todayIso,
     });
+  }
+  // A trailing week can be entirely next-month days (e.g. 4–10 Jan under
+  // December) — drop it so the grid ends at the month's own days.
+  while (cells.length >= 7 && cells.slice(-7).every((c) => !c.inMonth)) {
+    cells.length -= 7;
   }
   return cells;
 }
@@ -256,12 +270,14 @@ export default function CalendarPage() {
           <div className="flex flex-wrap gap-x-4 gap-y-1 mt-3">
             {(["Fitting", "Due", "Ready", "Late"] as const).map((p) => (
               <p key={p} className="text-[12px] font-medium text-muted">
-                <span className={`inline-block h-2.5 w-2.5 rounded-sm align-middle mr-1 ${CHIP_CLASSES[p]}`} />
+                <span
+                  className={`inline-block h-3 w-3 rounded-[4px] align-middle mr-1 ${LEGEND_SWATCH_CLASSES[p]}`}
+                />
                 {p}
               </p>
             ))}
             <p className="text-[12px] font-medium text-muted">
-              <span className="inline-block h-2.5 w-2.5 rounded-sm bg-plum-soft border-l-2 border-rush align-middle mr-1" />
+              <span className="inline-block h-3 w-3 rounded-[4px] bg-rush align-middle mr-1" />
               Rush
             </p>
           </div>
