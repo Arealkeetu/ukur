@@ -7,9 +7,11 @@ fittings and payments in one place on her phone.
 
 Built for ILMUcode: Jom Bina (YTL AI Labs, 1–8 Dec 2026), for one of our mums.
 
-**Live:** https://ukur-eight.vercel.app (tap "Try the demo")
+**Live:** https://ukur-eight.vercel.app (tap "Try the demo"; see the demo note below)
 
-## Status (updated 6 Dec)
+## Status (updated 7 Dec, night)
+
+**All five features are in `main` and live.** Only the marking sheet and invoice polish are cut.
 
 ### Done ✅
 
@@ -23,18 +25,20 @@ Built for ILMUcode: Jom Bina (YTL AI Labs, 1–8 Dec 2026), for one of our mums.
 | ★ Customers | List + add customers, WhatsApp "Chat" button, customer page with the 23 measurements in inches (quarters allowed), past measurement sets, "Re-measure?" after 2 months | `src/app/customers` |
 | ★ Orders + Today | New-order form with garment, lining, rush and add-ons, live price; Today tab: rush first, then overdue, then due today, one-tap "→ Next" through stages; board of all orders by stage | `src/app/today`, `src/app/orders`, `src/lib/pricing.ts` |
 | ★ Payments + invoice | Invoice with auto number (INV-2026-0001), price from the order, 50% deposit suggested, payments (QR/transfer/cash), balance on collection, "Share on WhatsApp" with a ready-made simple-Malay message | `src/app/invoices`, `src/lib/invoice.ts` |
-| Pricing maths | Unit-tested: moden RM80, Pahang RM70, lining ×2, rush +RM50, add-ons, 50% deposit (`npm test`) | `src/lib/pricing.test.ts` |
+| ★ Calendar | Month view of fittings and due dates; a day with an order due is marked full (she sews max 1 piece a day); "This month" list with readable dates (Airil, PR #15; fixes PR #17) | `src/app/calendar` |
+| ★ Cutting plan: fabric needed | Garment, fabric width (45" / 60" / other) and motif → metres to bring, from Mum's rule, with where the number came from (PR #16) | `src/app/cutting`, `src/lib/fabric.ts` |
+| Bottom nav | Today · Customers · Orders · Calendar · Cutting (fits a 360 px phone) | `src/app/AppShell.tsx` |
+| Pricing + fabric maths | Unit-tested: moden RM80, Pahang RM70, lining ×2, rush +RM50, add-ons, 50% deposit; fabric rule 45" 4 m, 60" 3.5 m, motif +1 m (`npm test`, 16 tests) | `src/lib/pricing.test.ts`, `src/lib/fabric.test.ts` |
 
-### Next up 🔜 (open: claim one in the design doc's Who column or comment "taking this" on its issue; push your branch by **Mon 7 Dec 10 am**)
+### Left before submission 🔜 (code freeze: **Mon 7 Dec 11:59 pm**)
 
-| Task | Issue | Who |
-|---|---|---|
-| **Calendar** (use the DESIGN.md classes): month view of fittings and due dates, full days marked (she sews max 1 piece a day) | #6 | open |
-| **Cutting plan: fabric needed** (`/cutting`): 45" → 4 m, 60" → 3.5 m, motif → +1 m | #7 | open |
-| **"Try the demo" on the live site**: add `NEXT_PUBLIC_DEMO_EMAIL` and `NEXT_PUBLIC_DEMO_PASSWORD` in Vercel (values from Zapan), then **Redeploy** (`NEXT_PUBLIC_` values are baked in at build time) | — | Airil (Vercel owner) |
-| **Phone check** of every page on an Android and an iPhone (the Atelier look is merged) | — | open |
-| **2-min demo video** (demo account only) | — | open |
-| Review + merge, Mum's own account, Mum uses it (Mon 7, after 3:30 pm) | — | Zapan |
+| Task | Who |
+|---|---|
+| **"Try the demo" on the live site** (not working yet: the live build has no demo login). Add `NEXT_PUBLIC_DEMO_EMAIL` and `NEXT_PUBLIC_DEMO_PASSWORD` in Vercel (values from Zapan), then **Redeploy** (`NEXT_PUBLIC_` values are baked in at build time). An env change isn't a commit, so this can still happen on 8 Dec morning | Airil (Vercel owner) |
+| Mum's own account, Mum uses it on real orders, real-user proof (blurred photos + her quote; she has agreed) | Zapan |
+| **2-min demo video** (demo account only) | Zapan |
+| **Phone check** of every page on an iPhone (Mum covers Android) | open |
+| Submit on the Hackathon Site (live link, video, repo, one line + proof) by **Tue 8 Dec 11:59 am** | Alya |
 
 **Cut (not enough time to do well):** the cutting plan's marking sheet, and invoice polish.
 
@@ -44,7 +48,7 @@ Built for ILMUcode: Jom Bina (YTL AI Labs, 1–8 Dec 2026), for one of our mums.
 |---|---|
 | Customers | Her 23 measurements in inches (the paper form's list), saved per customer; "Re-measure?" prompt when the newest set is older than 2 months |
 | Orders + Today | What's due first, and why: rush first, then overdue, then due today, with one-tap stage advance |
-| Calendar | Fittings, collections, due dates; she sews max 1 piece a day; fitting is 2–3 days before the due date |
+| Calendar | Fittings and due dates by month; a day with an order due is marked full (she sews max 1 piece a day) |
 | Payments + invoice | Moden RM80, Pahang RM70, lining ×2, rush +RM50, add-ons; 50% deposit, balance on collection; invoice shared on WhatsApp |
 | Cutting plan | How much fabric to bring, from her rule (the per-piece marking sheet is cut) |
 
@@ -74,10 +78,9 @@ No separate Express server.
 - **Airil** — lead
 - **Alya** — submission + Discord
 - **Izzah**
-- **Zapan** — foundation, merges, real-user proof
+- **Zapan** — foundation, cutting plan, merges, real-user proof, demo video
 
-Open tasks are listed in **Next up** above. Claim one by putting your name in the design
-doc's Who column, or commenting "taking this" on its GitHub issue.
+What's left is in **Left before submission** above.
 
 ## How we work
 
@@ -144,7 +147,8 @@ signed-in user only sees their own rows.
 | `/customers/[id]` | her details, 23-measurement form (inches), past sets, re-measure prompt |
 | `/orders` | stage board, new order with garment/lining/rush/add-ons and live price |
 | `/invoices` | create invoice (price from order, 50% deposit), record payments, WhatsApp message |
-| `/calendar` | *(coming)* fittings, collections, due dates |
+| `/calendar` | month view of fittings and due dates, full days marked, "This month" list |
+| `/cutting` | fabric needed: garment, width, motif → metres to bring |
 
 ## Judging (so we build the right things)
 
@@ -164,5 +168,6 @@ Working + Mum really using it = 70%. Don't build extras.
 
 ## Credits
 
-Built in **ILMUcode**. Planning docs and specs were drafted with Claude Code
-(Anthropic).
+Built in **ILMUcode**. Planning docs, specs, ILMUcode prompts and code reviews were
+done with Claude Code (Anthropic). An early cutting-engine prototype (in the old
+`Boutique` repo, not this one) was written with Claude Code.
