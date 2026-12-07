@@ -360,6 +360,15 @@ function CustomerDetail() {
           </div>
         </div>
 
+        {newest && (
+          <Link
+            href={`/cutting?customer=${id}`}
+            className="inline-flex items-center h-11 px-4 mb-3 rounded-full border border-line-strong bg-card text-ink text-sm font-semibold"
+          >
+            Cutting sheet ›
+          </Link>
+        )}
+
         {showForm && (
           <form onSubmit={saveMeasurements} className="mb-4 bg-card border border-line rounded-2xl p-4">
             <div className="tape w-full mb-4" aria-hidden="true" />

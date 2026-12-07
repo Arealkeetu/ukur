@@ -405,6 +405,15 @@ function OrderDetail() {
           </div>
         )}
 
+        {(order.garment_type === "kurung_moden" || order.garment_type === "kurung_pahang") && (
+          <Link
+            href={`/cutting?customer=${order.customer_id}&garment=${order.garment_type}`}
+            className="inline-flex items-center justify-center h-11 px-4 rounded-full border border-line-strong bg-card text-ink text-sm font-semibold"
+          >
+            Cutting sheet ›
+          </Link>
+        )}
+
         <button
           type="submit"
           disabled={saving || totalError}
