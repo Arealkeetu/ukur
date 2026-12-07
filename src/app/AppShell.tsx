@@ -56,7 +56,7 @@ function BottomNav() {
             <Link
               key={item.href}
               href={item.href}
-              className={`flex min-h-[44px] items-center justify-center mx-1 my-1 rounded-xl text-sm ${
+              className={`flex min-h-[44px] items-center justify-center mx-1 my-1 rounded-xl text-[13px] ${
                 active
                   ? "bg-plum-soft text-plum font-bold"
                   : "text-muted font-medium"

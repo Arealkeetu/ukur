@@ -209,6 +209,7 @@ export default function CalendarPage() {
               <h2 className="text-lg font-bold">This month</h2>
               <ul className="divide-y divide-line bg-card border border-line rounded-2xl mt-2">
                 {cells
+                  .filter((c) => c.inMonth)
                   .flatMap((c) => [
                     ...c.dues.map((o) => ({ o, day: c.iso, kind: "Due" as const })),
                     ...c.fittings
@@ -229,7 +230,12 @@ export default function CalendarPage() {
                             )}
                           </p>
                           <p className="text-sm text-muted">
-                            {e.day.slice(8)} {e.kind}
+                            {e.kind} ·{" "}
+                            {new Intl.DateTimeFormat("en-MY", {
+                              weekday: "short",
+                              day: "numeric",
+                              month: "short",
+                            }).format(localDate(e.day))}
                           </p>
                         </div>
                         <span className="shrink-0 text-sm text-plum font-semibold">›</span>
@@ -256,4 +262,9 @@ export default function CalendarPage() {
 
 function hasEventsInMonth(cells: DayCell[]): boolean {
   return cells.some((c) => c.inMonth && (c.fittings.length > 0 || c.dues.length > 0));
+}
+
+function localDate(iso: string): Date {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(y, m - 1, d);
 }
