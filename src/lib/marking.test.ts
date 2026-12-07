@@ -149,6 +149,7 @@ describe("markingSheet — sleeve and kain", () => {
     // 31 ÷ 4 + 1 ÷ 4 + 0.75 = 8.75
     const waist = mark(sheet, "kain_front", "Waist");
     expect(waist.down).toBe(0);
+    expect(waist.downHow).toBe("top line");
     expect(waist.across).toBe(8.75);
   });
 });
@@ -189,9 +190,13 @@ describe("tooWide", () => {
     );
   });
 
-  it("a sleeve needs both halves side by side", () => {
-    // Largest sleeve across 7.5 × 2 = 15; a 30in fold leaves 14.5
+  it("a sleeve centre line sits on a fold, so it fits like any other piece", () => {
+    // Largest sleeve across 7.5; a 30in fold leaves 14.5, so no message
     const msgs = tooWide(markingSheet(customer, "kurung_moden"), 30);
-    expect(msgs.some((s) => s.startsWith("Sleeve (×2) needs 15"))).toBe(true);
+    expect(msgs.some((s) => s.includes("Sleeve"))).toBe(false);
+
+    // A 15in fold leaves 7: now the sleeve's 7.5 is too wide
+    const narrow = tooWide(markingSheet(customer, "kurung_moden"), 15);
+    expect(narrow.some((s) => s.startsWith("Sleeve (×2) needs 7½"))).toBe(true);
   });
 });
