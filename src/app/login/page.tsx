@@ -1,11 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
 export default function LoginPage() {
-  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -20,13 +18,14 @@ export default function LoginPage() {
     setBusy(kind);
     setError(null);
     const { error } = await supabase.auth.signInWithPassword({ email, password });
-    setBusy(null);
     if (error) {
+      setBusy(null);
       setError(error.message);
       return;
     }
-    router.replace("/today");
-    router.refresh();
+    // Full page load: the client router would reuse its cached signed-out
+    // redirect and keep us on /login.
+    window.location.assign("/today");
   }
 
   if (!isSupabaseConfigured) {

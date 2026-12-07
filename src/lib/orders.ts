@@ -78,6 +78,17 @@ export function prioritySort(a: Order, b: Order): number {
   return a.created_at < b.created_at ? -1 : 1;
 }
 
+// The stage before `s` in ORDER_STATUSES, or null for the first ("consult").
+export function prevStatus(s: OrderStatus): OrderStatus | null {
+  const i = ORDER_STATUSES.indexOf(s);
+  return i <= 0 ? null : ORDER_STATUSES[i - 1];
+}
+
+// Orders that still need work — anything not yet collected.
+export function isActive(o: Order): boolean {
+  return o.status !== "collected";
+}
+
 export function dueLabel(due: string | null): string {
   if (!due) return "";
   const today = todayISO();
