@@ -117,7 +117,7 @@ function mark(name: string, down: Part[], across: Part[]): Mark {
     name,
     down: missing ? null : total(down),
     across: missing ? null : total(across),
-    downHow: down.length ? down.map((p) => p.text).join(" + ") : "0",
+    downHow: down.length ? down.map((p) => p.text).join(" + ") : "top line",
     acrossHow: across.length ? across.map((p) => p.text).join(" + ") : "0",
     assumed: [...down, ...across].some((p) => p.assumed),
   };
@@ -214,7 +214,7 @@ function sleevePiece(ctx: Ctx): Piece {
   return {
     key: "sleeve",
     name: "Sleeve (×2)",
-    cut: "Fabric folded: cut both sleeves together. Widths are half the sleeve, from its centre line",
+    cut: "Fabric folded: cut both sleeves together, centre line on a fold. Widths are half the sleeve, from its centre line",
     marks,
     notes: [],
   };
@@ -258,7 +258,8 @@ export function markingSheet(m: MeasurementValues, garment: Garment): MarkingShe
 }
 
 // The fabric is folded in two, so half the width minus the fold loss is what
-// each piece has to fit into. A sleeve needs both halves side by side.
+// each piece has to fit into. A sleeve's centre line sits on a fold, so its
+// widths are already half widths — it fits like any other piece.
 export function tooWide(sheet: MarkingSheet, fabricWidthIn: number): string[] {
   const usable = fabricWidthIn / 2 - 0.5;
   const messages: string[] = [];
@@ -267,7 +268,7 @@ export function tooWide(sheet: MarkingSheet, fabricWidthIn: number): string[] {
       .map((mk) => mk.across)
       .filter((a): a is number => a != null);
     if (across.length === 0) continue;
-    const needed = piece.key === "sleeve" ? Math.max(...across) * 2 : Math.max(...across);
+    const needed = Math.max(...across);
     if (needed > usable) {
       messages.push(
         `${piece.name} needs ${fmtIn(needed)} but the folded fabric is ${fmtIn(usable)}: open the fabric or use 60".`
