@@ -7,7 +7,7 @@ fittings and payments in one place on her phone.
 
 Built for ILMUcode: Jom Bina (YTL AI Labs, 1–8 Dec 2026), for one of our mums.
 
-**Live:** https://ukur-eight.vercel.app (tap "Try the demo"; see the demo note below)
+**Live:** https://ukur-eight.vercel.app (judges: the demo login is in our submission description)
 
 ## Status (updated 7 Dec, night)
 
@@ -46,7 +46,7 @@ Built for ILMUcode: Jom Bina (YTL AI Labs, 1–8 Dec 2026), for one of our mums.
 
 | Task | Who |
 |---|---|
-| **"Try the demo" on the live site** (not working yet: the live build has no demo login). Add `NEXT_PUBLIC_DEMO_EMAIL` and `NEXT_PUBLIC_DEMO_PASSWORD` in Vercel (values from Zapan), then **Redeploy** (`NEXT_PUBLIC_` values are baked in at build time). An env change isn't a commit, so this can still happen on 8 Dec morning | Airil (Vercel owner) |
+| **"Try the demo" button on the live site** (optional: hidden until the demo login is set, PR #32; judges get the login in the submission). Add `NEXT_PUBLIC_DEMO_EMAIL` and `NEXT_PUBLIC_DEMO_PASSWORD` in Vercel (values from Zapan), then **Redeploy** (`NEXT_PUBLIC_` values are baked in at build time). An env change isn't a commit, so this can happen any time | Airil (Vercel owner) |
 | Mum's own account, Mum uses it on real orders, real-user proof (blurred photos + her quote; she has agreed) | Zapan |
 | **2-min demo video** (demo account only) | Zapan |
 | **Phone check** of every page on an iPhone (Mum covers Android) | open |
@@ -153,7 +153,7 @@ signed-in user only sees their own rows.
 
 | Route | What |
 |---|---|
-| `/login` | email + password sign-in, "Try the demo" button |
+| `/login` | email + password sign-in; "Try the demo" button when the demo login is configured |
 | `/today` | **Home**: Focus now, tiles, quick actions, next 7 days |
 | `/orders/[id]` | one order: see + edit everything, Back/Next stage, payments, delete |
 | `/customers` | customer list, add form, WhatsApp chat |
