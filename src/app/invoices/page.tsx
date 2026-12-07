@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { STATUS_LABELS, customerName, type Order, type OrderStatus } from "@/lib/orders";
+import { fmtDate } from "@/lib/dates";
 import { GARMENT_LABELS, PAYMENT_METHODS, rm, type PaymentMethod } from "@/lib/pricing";
 import {
   paidTotal,
@@ -20,6 +21,15 @@ type InvoiceRow = Invoice & {
 };
 
 const chip = "h-11 px-4 rounded-full text-sm font-semibold";
+
+// issued_at / paid_at are timestamptz; fmtDate() wants "YYYY-MM-DD", so format
+// in her local time first (never new Date("YYYY-MM-DD") — that's UTC).
+function localDay(ts: string): string {
+  const d = new Date(ts);
+  if (Number.isNaN(d.getTime())) return "";
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
 
 function orderCustomer(row: InvoiceRow): { name: string; phone: string | null } {
   const cust = row.orders?.customers;
@@ -302,9 +312,19 @@ export default function InvoicesPage() {
               <li key={row.id} className="bg-card border border-line rounded-2xl p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="font-medium tabular-nums">{row.number}</p>
+                    <p className="font-medium tabular-nums">
+                      {row.number}
+                      <span className="text-muted"> · {fmtDate(localDay(row.issued_at))}</span>
+                    </p>
                     <p className="text-sm text-muted truncate">
-                      {cust.name} · {GARMENT_LABELS[row.orders?.garment_type] ?? "Garment"} ·{" "}
+                      <Link
+                        href={`/orders/${row.order_id}`}
+                        className="font-semibold text-plum"
+                      >
+                        {cust.name}
+                      </Link>
+                      {" · "}
+                      {GARMENT_LABELS[row.orders?.garment_type] ?? "Garment"} ·{" "}
                       <span className="tabular-nums">{rm(row.total)}</span>
                     </p>
                     <p className="text-sm">
@@ -325,7 +345,7 @@ export default function InvoicesPage() {
                         cust.phone,
                         invoiceMessage(row, payments, cust.name, {
                           garmentType: row.orders?.garment_type ?? null,
-                          dueDate: row.orders?.due_date ?? null,
+                          dueDate: row.orders?.due_date ? fmtDate(row.orders.due_date) : null,
                         })
                       )}
                       target="_blank"
@@ -347,11 +367,12 @@ export default function InvoicesPage() {
                     )}
                   </div>
                 </div>
-                {payments.length > 0 && (
-                  <p className="mt-2 text-[13px] font-medium text-muted tabular-nums">
-                    Paid so far: {payments.map((p) => `${p.kind} ${rm(p.amount)} (${p.method})`).join(", ")}
-                  </p>
-                )}
+                  {payments.length > 0 && (
+                    <p className="mt-2 text-[13px] font-medium text-muted tabular-nums">
+                      Paid so far:{" "}
+                      {payments.map((p) => `${p.kind} ${rm(p.amount)} (${p.method}) ${fmtDate(localDay(p.paid_at))}`).join(", ")}
+                    </p>
+                  )}
               </li>
             );
           })}

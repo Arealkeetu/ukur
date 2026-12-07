@@ -138,10 +138,13 @@ export default function CustomersPage() {
         <ul className="divide-y divide-line bg-card border border-line rounded-2xl mt-5">
           {customers.map((c) => (
             <li key={c.id} className="px-4 py-3.5 flex items-center justify-between gap-3">
-              <Link href={`/customers/${c.id}`} className="min-w-0 flex-1">
-                <p className="font-medium truncate">{c.name}</p>
-                {c.phone && <p className="text-sm text-muted tabular-nums">{c.phone}</p>}
-                {c.notes && <p className="text-sm text-muted truncate">{c.notes}</p>}
+              <Link href={`/customers/${c.id}`} className="min-w-0 flex-1 flex items-center gap-3">
+                <div className="min-w-0 flex-1">
+                  <p className="font-medium truncate">{c.name}</p>
+                  {c.phone && <p className="text-sm text-muted tabular-nums">{c.phone}</p>}
+                  {c.notes && <p className="text-sm text-muted truncate">{c.notes}</p>}
+                </div>
+                <span className="shrink-0 text-muted text-lg" aria-hidden="true">›</span>
               </Link>
               {c.phone && (
                 <a
