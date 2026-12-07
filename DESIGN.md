@@ -79,7 +79,7 @@ the bottom nav. Always light: no `dark:` classes.
 - Deleting asks first or offers Undo.
 - Navigation uses `<Link>`, never `<div onClick>`.
 - Status is never colour only: badges always have words.
-- Dates `Intl.DateTimeFormat("en-MY", …)`; money `RM 80.00`; numbers `tabular-nums`; inches with quarters (`36.75`).
+- Dates d/m/y via `fmtDate()` from `src/lib/dates.ts` (e.g. 7/12/2026); days left via `daysLeftLabel()` with words, not colour only; money `RM 80.00`; numbers `tabular-nums`; inches with quarters (`36.75`).
 - Icon-only buttons get an `aria-label`.
 
 ## Words
