@@ -30,6 +30,27 @@ export const MEASUREMENTS: MeasurementField[] = [
 
 export type MeasurementValues = Record<string, number | null | undefined>;
 
+// The database ALWAYS stores inches; "cm" is only a display/input choice.
+export type Unit = "in" | "cm";
+
+// Inches → what she sees. "in": up to 2 decimals, no trailing zeros (36.75,
+// 36, 36.5). "cm": 1 decimal (93.3).
+export function toDisplay(inches: number | null | undefined, unit: Unit): string {
+  if (inches == null || Number.isNaN(inches)) return "—";
+  if (unit === "cm") return (inches * 2.54).toFixed(1);
+  const s = Math.round(inches * 100) / 100;
+  return String(s);
+}
+
+// What she types → inches. "cm" is ÷ 2.54, rounded to 2 decimals. Null when
+// the input isn't a positive number.
+export function fromInput(raw: string, unit: Unit): number | null {
+  const n = Number(raw.trim());
+  if (raw.trim() === "" || Number.isNaN(n) || n <= 0) return null;
+  const inches = unit === "cm" ? n / 2.54 : n;
+  return Math.round(inches * 100) / 100;
+}
+
 // Newest set older than 2 months → prompt to re-measure.
 export function needsRemeasure(takenAt: string | null | undefined, today = new Date()): boolean {
   if (!takenAt) return false;

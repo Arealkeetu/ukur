@@ -4,21 +4,22 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
-import { MEASUREMENTS, needsRemeasure } from "@/lib/measurements";
+import { MEASUREMENTS, needsRemeasure, fromInput, toDisplay, type Unit } from "@/lib/measurements";
+import { fmtDate, daysLeftLabel } from "@/lib/dates";
+import { STATUS_LABELS, isActive, todayISO, type Order } from "@/lib/orders";
+import { GARMENT_LABELS } from "@/lib/pricing";
 import type { Customer, MeasurementSet } from "@/lib/types";
 
-const dateFmt = new Intl.DateTimeFormat("en-MY", { day: "numeric", month: "short", year: "numeric" });
+const UNIT_STORAGE_KEY = "ukur-unit";
 
-function fmtDate(iso: string | null | undefined): string {
-  if (!iso) return "—";
-  return dateFmt.format(new Date(`${iso}T00:00:00`));
-}
-
-// Inches, quarters allowed (e.g. 36.75). Accept what she types, check after.
-function parseInches(raw: string): number | null {
-  const n = Number(raw);
-  if (Number.isNaN(n) || n < 0) return null;
-  return n;
+// What she typed in `unit` → what she'd see in `to`. Empty and unparsable
+// input is left alone; valid numbers convert.
+function convertTyped(raw: string, unit: Unit, to: Unit): string {
+  const trimmed = raw.trim();
+  if (trimmed === "") return raw;
+  const n = Number(trimmed);
+  if (Number.isNaN(n)) return raw;
+  return toDisplay(unit === "in" ? n : n / 2.54, to);
 }
 
 // useParams() is runtime-only, so the page streams in after prerender.
@@ -34,6 +35,7 @@ function CustomerDetail() {
   const { id } = useParams<{ id: string }>();
   const [customer, setCustomer] = useState<Customer | null>(null);
   const [sets, setSets] = useState<MeasurementSet[]>([]);
+  const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -43,10 +45,46 @@ function CustomerDetail() {
   const [showForm, setShowForm] = useState(false);
   const [saving, setSaving] = useState(false);
 
+  // in/cm choice: stored in localStorage, read after mount (SSR-safe).
+  const [unit, setUnit] = useState<Unit>("in");
+  const [unitReady, setUnitReady] = useState(false);
+
+  // Inline "Edit details" form.
+  const [editName, setEditName] = useState("");
+  const [editPhone, setEditPhone] = useState("");
+  const [editNotes, setEditNotes] = useState("");
+  const [showEdit, setShowEdit] = useState(false);
+  const [savingDetails, setSavingDetails] = useState(false);
+  const [savedDetails, setSavedDetails] = useState(false);
+
   useEffect(() => {
     const t = setTimeout(() => setTakenAt(new Date().toISOString().slice(0, 10)), 0);
     return () => clearTimeout(t);
   }, []);
+
+  // Read the saved unit once, then keep the choice in localStorage.
+  useEffect(() => {
+    const saved = window.localStorage.getItem(UNIT_STORAGE_KEY);
+    if (saved === "cm" || saved === "in") setUnit(saved);
+    setUnitReady(true);
+  }, []);
+
+  function switchUnit(next: Unit) {
+    if (next === unit) return;
+    setValues((v) => {
+      const converted: Record<string, string> = {};
+      for (const { key } of MEASUREMENTS) {
+        converted[key] = convertTyped(v[key] ?? "", unit, next);
+      }
+      return converted;
+    });
+    setUnit(next);
+    try {
+      window.localStorage.setItem(UNIT_STORAGE_KEY, next);
+    } catch {
+      // Private mode etc. — the choice just won't persist.
+    }
+  }
 
   async function fetchAll() {
     const supabase = getSupabaseBrowserClient();
@@ -69,6 +107,14 @@ function CustomerDetail() {
       .order("taken_at", { ascending: false });
     if (mErr) setError(mErr.message);
     else setSets((ms as MeasurementSet[]) ?? []);
+
+    const { data: os, error: oErr } = await supabase
+      .from("orders")
+      .select("*")
+      .eq("customer_id", id)
+      .order("created_at", { ascending: false });
+    if (oErr) setError(oErr.message);
+    else setOrders((os as Order[]) ?? []);
     setLoading(false);
   }
 
@@ -77,6 +123,42 @@ function CustomerDetail() {
       await fetchAll();
     })();
   }, [id]);
+
+  function startEdit() {
+    setEditName(customer?.name ?? "");
+    setEditPhone(customer?.phone ?? "");
+    setEditNotes(customer?.notes ?? "");
+    setSavedDetails(false);
+    setShowEdit(true);
+  }
+
+  async function saveDetails(e: React.FormEvent) {
+    e.preventDefault();
+    if (!editName.trim()) return;
+    setSavingDetails(true);
+    setError(null);
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) {
+      setSavingDetails(false);
+      return;
+    }
+    const { error } = await supabase
+      .from("customers")
+      .update({
+        name: editName.trim(),
+        phone: editPhone.trim() || null,
+        notes: editNotes.trim() || null,
+      })
+      .eq("id", id);
+    setSavingDetails(false);
+    if (error) {
+      setError(error.message);
+      return;
+    }
+    setShowEdit(false);
+    setSavedDetails(true);
+    void fetchAll();
+  }
 
   async function saveMeasurements(e: React.FormEvent) {
     e.preventDefault();
@@ -87,13 +169,13 @@ function CustomerDetail() {
       setSaving(false);
       return;
     }
-    // Keep only filled fields; numbers in inches, quarters allowed.
+    // Keep only filled fields; always stored in inches, quarters allowed.
     const cleaned: Record<string, number> = {};
     for (const { key } of MEASUREMENTS) {
       const raw = (values[key] ?? "").trim();
       if (raw === "") continue;
-      const n = Number(raw);
-      if (!Number.isNaN(n)) cleaned[key] = n;
+      const inches = fromInput(raw, unit);
+      if (inches != null) cleaned[key] = inches;
     }
     const { error } = await supabase.from("measurement_sets").insert({
       customer_id: id,
@@ -120,15 +202,18 @@ function CustomerDetail() {
     for (const { key } of MEASUREMENTS) {
       const raw = (values[key] ?? "").trim();
       if (raw === "") continue;
-      // Any number is fine; quarters like 36.75 land exactly.
-      if (parseInches(raw) === null) errs[key] = true;
+      // Any positive number is fine; cm is converted back to inches on save.
+      if (fromInput(raw, unit) === null) errs[key] = true;
     }
     return errs;
-  }, [values]);
+  }, [values, unit]);
   const hasFieldErrors = Object.keys(fieldErrors).length > 0;
 
   const newest = sets[0];
   const remeasure = newest ? needsRemeasure(newest.taken_at) : false;
+  const activeOrders = orders.filter(isActive);
+  const pastOrders = orders.filter((o) => !isActive(o));
+  const today = todayISO();
 
   if (!isSupabaseConfigured) {
     return (
@@ -178,12 +263,73 @@ function CustomerDetail() {
         )}
       </div>
       <div className="tape w-40 mt-2" aria-hidden="true" />
-
-      {customer.notes && (
-        <p className="mt-5 bg-card border border-line rounded-2xl px-4 py-3.5 text-sm text-muted">
-          {customer.notes}
-        </p>
-      )}
+      <div className="mt-3">
+        {showEdit ? (
+          <form onSubmit={saveDetails} className="bg-card border border-line rounded-2xl p-4 space-y-4">
+            <div className="space-y-1.5">
+              <label htmlFor="e-name" className="block text-[13px] font-medium text-muted">Name</label>
+              <input
+                id="e-name"
+                value={editName}
+                onChange={(e) => setEditName(e.target.value)}
+                placeholder="Name"
+                required
+                className="h-[52px] w-full rounded-xl border-[1.5px] border-line px-4 text-lg font-medium focus:border-plum outline-none focus-visible:ring-2 focus-visible:ring-plum/30"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label htmlFor="e-phone" className="block text-[13px] font-medium text-muted">WhatsApp number</label>
+              <input
+                id="e-phone"
+                value={editPhone}
+                onChange={(e) => setEditPhone(e.target.value)}
+                placeholder="e.g. 60123456789"
+                inputMode="tel"
+                className="h-[52px] w-full rounded-xl border-[1.5px] border-line px-4 text-lg font-medium focus:border-plum outline-none focus-visible:ring-2 focus-visible:ring-plum/30"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label htmlFor="e-notes" className="block text-[13px] font-medium text-muted">Notes (optional)</label>
+              <textarea
+                id="e-notes"
+                value={editNotes}
+                onChange={(e) => setEditNotes(e.target.value)}
+                placeholder="Notes"
+                rows={2}
+                className="w-full rounded-xl border-[1.5px] border-line px-4 py-3 text-base font-medium focus:border-plum outline-none focus-visible:ring-2 focus-visible:ring-plum/30"
+              />
+            </div>
+            {error && <p className="text-[13px] text-rush">{error}</p>}
+            <button
+              type="submit"
+              disabled={savingDetails}
+              className="h-[52px] w-full rounded-[14px] bg-plum text-white text-base font-semibold hover:bg-plum-dark disabled:opacity-50"
+            >
+              {savingDetails ? "Saving…" : "Save details"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowEdit(false)}
+              className="h-11 w-full rounded-full border border-line-strong bg-card text-ink text-sm font-semibold"
+            >
+              Cancel
+            </button>
+          </form>
+        ) : (
+          <div className="flex items-center justify-between gap-3">
+            {savedDetails && <p className="text-sm font-semibold text-ok">Saved.</p>}
+            {!savedDetails && customer.notes && (
+              <p className="min-w-0 flex-1 text-sm text-muted truncate">{customer.notes}</p>
+            )}
+            <button
+              onClick={startEdit}
+              className="shrink-0 h-11 px-4 rounded-full border border-line-strong bg-card text-ink text-sm font-semibold"
+            >
+              Edit details
+            </button>
+          </div>
+        )}
+      </div>
 
       {remeasure && (
         <div className="mt-5 rounded-2xl bg-late-soft border border-line px-4 py-3.5 text-sm text-late">
@@ -192,14 +338,34 @@ function CustomerDetail() {
       )}
 
       <section className="mt-6">
-        <h2 className="text-lg font-bold mb-3">Measurements</h2>
+        <div className="flex items-center justify-between gap-3 mb-3">
+          <h2 className="text-lg font-bold">Measurements</h2>
+          <div className="flex gap-2" role="group" aria-label="Unit">
+            {(["in", "cm"] as const).map((u) => (
+              <button
+                key={u}
+                type="button"
+                onClick={() => switchUnit(u)}
+                aria-pressed={unitReady && unit === u}
+                disabled={!unitReady}
+                className={`h-11 w-11 rounded-full text-sm font-semibold ${
+                  unitReady && unit === u
+                    ? "bg-plum-soft text-plum"
+                    : "border border-line-strong bg-card text-ink"
+                }`}
+              >
+                {u}
+              </button>
+            ))}
+          </div>
+        </div>
 
         {showForm && (
           <form onSubmit={saveMeasurements} className="mb-4 bg-card border border-line rounded-2xl p-4">
             <div className="tape w-full mb-4" aria-hidden="true" />
             <div className="flex items-center justify-between gap-3 mb-4">
               <p className="text-[13px] font-medium text-muted">
-                {filledCount}/{MEASUREMENTS.length} filled · inches
+                {filledCount}/{MEASUREMENTS.length} filled · {unit === "cm" ? "cm" : "inches"}
               </p>
               <input
                 type="date"
@@ -222,12 +388,12 @@ function CustomerDetail() {
                       value={values[key] ?? ""}
                       onChange={(e) => setValues((v) => ({ ...v, [key]: e.target.value }))}
                       placeholder="—"
-                      className={`h-[52px] w-full rounded-xl border-[1.5px] px-4 pr-10 text-lg font-medium outline-none focus-visible:ring-2 focus-visible:ring-plum/30 ${
+                      className={`h-[52px] w-full rounded-xl border-[1.5px] px-4 pr-12 text-lg font-medium outline-none focus-visible:ring-2 focus-visible:ring-plum/30 ${
                         fieldErrors[key] ? "border-rush" : "border-line focus:border-plum"
                       }`}
                     />
                     <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[13px] font-medium text-muted pointer-events-none">
-                      in
+                      {unit}
                     </span>
                   </div>
                   {fieldErrors[key] && (
@@ -256,7 +422,9 @@ function CustomerDetail() {
                 return (
                   <div key={key} className="flex justify-between border-b border-line py-0.5">
                     <span className="text-muted">{label}</span>
-                    <span className="font-medium tabular-nums">{v != null ? `${v} in` : "—"}</span>
+                    <span className="font-medium tabular-nums">
+                      {v != null ? `${toDisplay(v, unit)} ${unit}` : "—"}
+                    </span>
                   </div>
                 );
               })}
@@ -286,7 +454,10 @@ function CustomerDetail() {
                   <div className="flex flex-wrap gap-x-4 gap-y-1">
                     {MEASUREMENTS.filter(({ key }) => s.values?.[key] != null).map(({ key, label }) => (
                       <span key={key}>
-                        {label} <span className="font-medium tabular-nums">{s.values[key]} in</span>
+                        {label}{" "}
+                        <span className="font-medium tabular-nums">
+                          {toDisplay(s.values[key], unit)} {unit}
+                        </span>
                       </span>
                     ))}
                   </div>
@@ -294,6 +465,54 @@ function CustomerDetail() {
               ))}
             </ul>
           </details>
+        )}
+      </section>
+
+      <section className="mt-6">
+        <div className="flex items-center justify-between gap-3 mb-3">
+          <h2 className="text-lg font-bold">Orders</h2>
+          <Link
+            href="/orders"
+            className="shrink-0 h-11 px-4 rounded-full border border-line-strong bg-card text-ink text-sm font-semibold flex items-center"
+          >
+            New order
+          </Link>
+        </div>
+        {orders.length === 0 ? (
+          <div className="bg-card border border-line rounded-2xl p-4">
+            <p className="text-sm font-semibold">No orders yet.</p>
+            <p className="text-[13px] font-medium text-muted mt-1">Tap New order to start one.</p>
+          </div>
+        ) : (
+          <ul className="divide-y divide-line bg-card border border-line rounded-2xl">
+            {[...activeOrders, ...pastOrders].map((o) => {
+              const dl = o.due_date ? daysLeftLabel(o.due_date, today) : null;
+              return (
+                <li key={o.id}>
+                  <Link href={`/orders/${o.id}`} className="px-4 py-3.5 flex items-center gap-3">
+                    <div className="min-w-0 flex-1">
+                      <p className="font-medium truncate">
+                        {GARMENT_LABELS[o.garment_type] ?? "Garment"}
+                        {o.order_no ? <span className="text-muted"> · {o.order_no}</span> : null}
+                      </p>
+                      <p className="text-sm text-muted">
+                        <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-plum-soft text-muted">
+                          {STATUS_LABELS[o.status]}
+                        </span>
+                        {o.due_date && (
+                          <span className="tabular-nums">
+                            {" "}
+                            · Due {fmtDate(o.due_date)} · {dl?.text}
+                          </span>
+                        )}
+                      </p>
+                    </div>
+                    <span className="shrink-0 text-muted text-lg" aria-hidden="true">›</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
         )}
       </section>
 
