@@ -65,8 +65,11 @@ export function customerName(order: Order): string {
   return Array.isArray(c) ? (c[0]?.name ?? "?") : c.name;
 }
 
-export function todayISO(): string {
-  return new Date().toISOString().slice(0, 10);
+export function todayISO(now: Date = new Date()): string {
+  const y = String(now.getFullYear()).padStart(4, "0");
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
 }
 
 // Priority: rush first, then earliest due date; overdue is implicit via due date sort.
