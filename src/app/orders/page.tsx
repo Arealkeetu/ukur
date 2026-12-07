@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import {
@@ -8,11 +8,15 @@ import {
   STATUS_LABELS,
   prioritySort,
   customerName,
-  dueLabel,
+  prevStatus,
+  isActive,
+  todayISO,
   GARMENT_TYPE_OPTIONS,
   type Order,
   type OrderAddOn,
+  type OrderStatus,
 } from "@/lib/orders";
+import { fmtDate, daysLeftLabel, type DaysLeftTone } from "@/lib/dates";
 import {
   ADD_ONS,
   GARMENT_LABELS,
@@ -21,7 +25,6 @@ import {
   rm,
   type AddOnKind,
   type GarmentType,
-  type PriceBreakdown,
 } from "@/lib/pricing";
 
 type NewAddOn = { kind: AddOnKind; details: string; price: string };
@@ -30,6 +33,14 @@ const chip = "h-11 px-4 rounded-full text-sm font-semibold";
 const chipOn = `${chip} bg-plum-soft text-plum`;
 const chipOff = `${chip} border border-line-strong bg-card text-ink`;
 
+function daysBadgeClass(tone: DaysLeftTone): string {
+  if (tone === "late") return "bg-late-soft text-late";
+  if (tone === "soon") return "bg-tape-soft text-late";
+  return "bg-plum-soft text-muted";
+}
+
+const UNDO_MS = 6000;
+
 export default function OrdersPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
@@ -37,11 +48,15 @@ export default function OrdersPage() {
   const [showForm, setShowForm] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [customers, setCustomers] = useState<{ id: string; name: string }[]>([]);
+  const [showCollected, setShowCollected] = useState(false);
+  // Undo strip: which order just moved, and when it should fade.
+  const [movedId, setMovedId] = useState<string | null>(null);
+  const undoTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // New-order form.
   const [customerId, setCustomerId] = useState("");
   const [garmentType, setGarmentType] = useState<GarmentType>("kurung_moden");
-  const [typedPrice, setTypedPrice] = useState("");
+  const [typedTotal, setTypedTotal] = useState("");
   const [lining, setLining] = useState(false);
   const [rush, setRush] = useState(false);
   const [dueDate, setDueDate] = useState("");
@@ -50,13 +65,18 @@ export default function OrdersPage() {
   const [addOns, setAddOns] = useState<NewAddOn[]>([]);
   const [saving, setSaving] = useState(false);
 
-  const price: PriceBreakdown = priceOf({
+  // Blank input = follow the usual price until she types.
+  const usualTotal = priceOf({
     garmentType,
     lining,
     rush,
-    basePrice: typedPrice === "" ? null : Number(typedPrice),
+    basePrice: null,
     addOns: addOns.map((a) => ({ price: a.price === "" ? 0 : Number(a.price) })),
-  });
+  }).total;
+  const totalError =
+    typedTotal !== "" && (Number.isNaN(Number(typedTotal)) || Number(typedTotal) < 0);
+  const finalTotal = typedTotal === "" ? usualTotal : Number(typedTotal);
+  const deposit = finalTotal / 2;
 
   async function fetchAll() {
     const supabase = getSupabaseBrowserClient();
@@ -81,6 +101,10 @@ export default function OrdersPage() {
     })();
   }, []);
 
+  useEffect(() => () => {
+    if (undoTimer.current) clearTimeout(undoTimer.current);
+  }, []);
+
   function toggleAddOn(kind: AddOnKind) {
     setAddOns((list) =>
       list.some((a) => a.kind === kind)
@@ -95,7 +119,7 @@ export default function OrdersPage() {
 
   async function addOrder(e: React.FormEvent) {
     e.preventDefault();
-    if (!customerId) return;
+    if (!customerId || totalError) return;
     setSaving(true);
     setError(null);
     const supabase = getSupabaseBrowserClient();
@@ -108,7 +132,7 @@ export default function OrdersPage() {
       due_date: dueDate || null,
       fitting_date: fittingDate || null,
       notes: notes.trim() || null,
-      price: price.total,
+      price: finalTotal,
       add_ons: addOns.map<Partial<OrderAddOn>>((a) => ({
         kind: a.kind,
         details: a.details.trim() || null,
@@ -123,7 +147,7 @@ export default function OrdersPage() {
     setShowForm(false);
     setCustomerId("");
     setGarmentType("kurung_moden");
-    setTypedPrice("");
+    setTypedTotal("");
     setLining(false);
     setRush(false);
     setDueDate("");
@@ -133,22 +157,46 @@ export default function OrdersPage() {
     void fetchAll();
   }
 
-  async function advance(order: Order) {
+  function clearUndo() {
+    if (undoTimer.current) clearTimeout(undoTimer.current);
+    setMovedId(null);
+  }
+
+  async function setStatus(order: Order, next: OrderStatus, opts?: { undo?: boolean }) {
     const supabase = getSupabaseBrowserClient();
     if (!supabase) return;
-    const idx = ORDER_STATUSES.indexOf(order.status);
-    const next = ORDER_STATUSES[Math.min(idx + 1, ORDER_STATUSES.length - 1)];
     setBusyId(order.id);
-    const { error } = await supabase
+    const { error: uErr } = await supabase
       .from("orders")
       .update({ status: next })
       .eq("id", order.id);
     setBusyId(null);
-    if (error) {
-      setError(error.message);
+    if (uErr) {
+      setError(uErr.message);
       return;
     }
-    void fetchAll();
+    setOrders((list) => list.map((o) => (o.id === order.id ? { ...o, status: next } : o)));
+    if (opts?.undo) {
+      setMovedId(order.id);
+      if (undoTimer.current) clearTimeout(undoTimer.current);
+      undoTimer.current = setTimeout(() => setMovedId(null), UNDO_MS);
+    } else {
+      clearUndo();
+    }
+  }
+
+  async function advance(order: Order) {
+    const idx = ORDER_STATUSES.indexOf(order.status);
+    const next = ORDER_STATUSES[Math.min(idx + 1, ORDER_STATUSES.length - 1)];
+    // Keep the Undo strip visible when the order tucks away into history.
+    if (next === "collected") setShowCollected(true);
+    await setStatus(order, next, { undo: true });
+  }
+
+  async function undo(order: Order) {
+    const back = prevStatus(order.status);
+    if (!back) return;
+    await setStatus(order, back);
   }
 
   if (!isSupabaseConfigured) {
@@ -160,6 +208,63 @@ export default function OrdersPage() {
           Supabase is not configured. Add keys to <code>.env.local</code>.
         </p>
       </div>
+    );
+  }
+
+  const boardOrders = orders.filter(isActive);
+  const collectedOrders = orders.filter((o) => !isActive(o));
+
+  const statusSections: OrderStatus[] = ORDER_STATUSES.filter((s) => s !== "collected");
+
+  function renderRow(order: Order) {
+    const days = order.due_date ? daysLeftLabel(order.due_date, todayISO()) : null;
+    const justMoved = movedId === order.id;
+    const back = prevStatus(order.status);
+    return (
+      <li key={order.id} className="px-4 py-3.5 flex items-center justify-between gap-3">
+        <Link href={`/orders/${order.id}`} className="min-w-0 flex-1 text-left">
+          <p className="font-medium truncate flex items-center gap-2">
+            <span className="truncate min-w-0">{customerName(order)}</span>
+            {order.rush && (
+              <span className="shrink-0 px-2 py-0.5 rounded-full text-xs font-semibold bg-rush-soft text-rush">
+                Rush
+              </span>
+            )}
+            {days && (
+              <span
+                className={`shrink-0 px-2 py-0.5 rounded-full text-xs font-semibold ${daysBadgeClass(days.tone)}`}
+              >
+                {days.text}
+              </span>
+            )}
+            <span className="shrink-0 text-muted" aria-hidden="true">›</span>
+          </p>
+          <p className="text-sm text-muted truncate">
+            {GARMENT_LABELS[order.garment_type] ?? "Garment"}
+            {order.lining && " · lining"}
+            {order.price != null && ` · ${rm(order.price)}`}
+            {order.due_date && ` · due ${fmtDate(order.due_date)}`}
+          </p>
+        </Link>
+        {justMoved && back ? (
+          <button
+            onClick={() => void undo(order)}
+            className="shrink-0 max-w-[45%] h-11 px-4 rounded-full bg-plum-soft text-plum text-sm font-semibold truncate"
+          >
+            Moved to {STATUS_LABELS[order.status]} · Undo
+          </button>
+        ) : (
+          order.status !== "collected" && (
+            <button
+              onClick={() => void advance(order)}
+              disabled={busyId === order.id}
+              className="shrink-0 h-11 px-4 rounded-full border border-line-strong bg-card text-ink text-sm font-semibold disabled:opacity-50"
+            >
+              {busyId === order.id ? "Saving…" : "Next"}
+            </button>
+          )
+        )}
+      </li>
     );
   }
 
@@ -205,22 +310,6 @@ export default function OrdersPage() {
               ))}
             </div>
           </div>
-
-          {garmentType === "other" && (
-            <div className="space-y-1.5">
-              <label htmlFor="o-price" className="block text-[13px] font-medium text-muted">Price (RM)</label>
-              <input
-                id="o-price"
-                type="text"
-                inputMode="decimal"
-                value={typedPrice}
-                onChange={(e) => setTypedPrice(e.target.value)}
-                placeholder="e.g. 90"
-                required
-                className="h-[52px] w-full rounded-xl border-[1.5px] border-line px-4 text-lg font-medium focus:border-plum outline-none focus-visible:ring-2 focus-visible:ring-plum/30"
-              />
-            </div>
-          )}
 
           <div className="flex flex-wrap gap-2">
             <button
@@ -306,11 +395,11 @@ export default function OrdersPage() {
             className="w-full rounded-xl border-[1.5px] border-line px-4 py-3 text-base font-medium focus:border-plum outline-none focus-visible:ring-2 focus-visible:ring-plum/30"
           />
 
-          <div className="rounded-2xl bg-tape-soft p-4">
+          <div className="rounded-2xl bg-tape-soft p-4 space-y-1">
             {lining && (
               <p className="flex justify-between text-sm">
                 <span>Lining ×2</span>
-                <span className="tabular-nums">{rm(price.base)}</span>
+                <span className="tabular-nums">{rm(usualTotal - (rush ? RUSH_FEE : 0) - addOns.reduce((s, a) => s + (a.price === "" ? 0 : Number(a.price)), 0))}</span>
               </p>
             )}
             {rush && (
@@ -322,22 +411,50 @@ export default function OrdersPage() {
             {addOns.length > 0 && (
               <p className="flex justify-between text-sm">
                 <span>Add-ons</span>
-                <span className="tabular-nums">{rm(price.addOnsTotal)}</span>
+                <span className="tabular-nums">
+                  {rm(addOns.reduce((s, a) => s + (a.price === "" ? 0 : Number(a.price)), 0))}
+                </span>
               </p>
             )}
+            <div className="pt-1">
+              <label htmlFor="o-total" className="block text-[13px] font-medium text-muted">
+                Total (RM) — usual price shown until you type
+              </label>
+              <input
+                id="o-total"
+                type="text"
+                inputMode="decimal"
+                value={typedTotal}
+                onChange={(e) => setTypedTotal(e.target.value)}
+                placeholder={rm(usualTotal)}
+                className={`mt-1 h-[52px] w-full rounded-xl border-[1.5px] bg-card px-4 text-lg font-medium outline-none focus-visible:ring-2 focus-visible:ring-plum/30 ${
+                  totalError ? "border-rush" : "border-line focus:border-plum"
+                }`}
+              />
+              {totalError && <p className="text-[13px] text-rush mt-1">Enter a number, e.g. 120</p>}
+              {typedTotal !== "" && !totalError && Number(typedTotal) !== usualTotal && (
+                <button
+                  type="button"
+                  onClick={() => setTypedTotal("")}
+                  className="mt-2 h-11 px-4 rounded-full bg-plum-soft text-plum text-sm font-semibold"
+                >
+                  Use usual price ({rm(usualTotal)})
+                </button>
+              )}
+            </div>
             <p className="flex justify-between items-baseline mt-1">
               <span className="text-sm font-semibold">Total</span>
-              <span className="text-[22px] font-extrabold tabular-nums">{rm(price.total)}</span>
+              <span className="text-[22px] font-extrabold tabular-nums">{rm(finalTotal)}</span>
             </p>
-            <p className="flex justify-between text-[13px] font-medium text-muted mt-0.5">
+            <p className="flex justify-between text-[13px] font-medium text-muted">
               <span>Deposit 50%</span>
-              <span className="tabular-nums">{rm(price.deposit)}</span>
+              <span className="tabular-nums">{rm(deposit)}</span>
             </p>
           </div>
 
           <button
             type="submit"
-            disabled={saving || !customerId}
+            disabled={saving || !customerId || totalError}
             className="h-[52px] w-full rounded-[14px] bg-plum text-white text-base font-semibold hover:bg-plum-dark disabled:opacity-50"
           >
             {saving ? "Saving…" : "Save order"}
@@ -349,8 +466,8 @@ export default function OrdersPage() {
         <p className="text-muted mt-5">Loading…</p>
       ) : (
         <div className="space-y-6 mt-5">
-          {ORDER_STATUSES.map((s) => {
-            const col = orders.filter((o) => o.status === s);
+          {statusSections.map((s) => {
+            const col = boardOrders.filter((o) => o.status === s);
             if (col.length === 0) return null;
             return (
               <section key={s}>
@@ -358,38 +475,7 @@ export default function OrdersPage() {
                   {STATUS_LABELS[s]} ({col.length})
                 </h2>
                 <ul className="divide-y divide-line bg-card border border-line rounded-2xl">
-                  {col.sort(prioritySort).map((order) => {
-                    const last = order.status === "collected";
-                    return (
-                      <li key={order.id} className="px-4 py-3.5 flex items-center justify-between gap-3">
-                        <div className="min-w-0">
-                          <p className="font-medium truncate flex items-center gap-2">
-                            <span className="truncate min-w-0">{customerName(order)}</span>
-                            {order.rush && (
-                              <span className="shrink-0 px-2 py-0.5 rounded-full text-xs font-semibold bg-rush-soft text-rush">
-                                Rush
-                              </span>
-                            )}
-                          </p>
-                          <p className="text-sm text-muted truncate">
-                            {GARMENT_LABELS[order.garment_type] ?? "Garment"}
-                            {order.lining && " · lining"}
-                            {order.price != null && ` · ${rm(order.price)}`}
-                            {order.due_date && ` · ${dueLabel(order.due_date)}`}
-                          </p>
-                        </div>
-                        {!last && (
-                          <button
-                            onClick={() => void advance(order)}
-                            disabled={busyId === order.id}
-                            className="shrink-0 h-11 px-4 rounded-full border border-line-strong bg-card text-ink text-sm font-semibold disabled:opacity-50"
-                          >
-                            {busyId === order.id ? "Saving…" : "Next"}
-                          </button>
-                        )}
-                      </li>
-                    );
-                  })}
+                  {col.sort(prioritySort).map(renderRow)}
                 </ul>
               </section>
             );
@@ -399,6 +485,27 @@ export default function OrdersPage() {
               <p className="text-sm font-semibold">No orders yet.</p>
               <p className="text-[13px] font-medium text-muted mt-1">Tap New order to start the first one.</p>
             </div>
+          )}
+          {collectedOrders.length > 0 && (
+            <section>
+              <button
+                onClick={() => setShowCollected((v) => !v)}
+                aria-expanded={showCollected}
+                className="h-11 px-4 rounded-full border border-line-strong bg-card text-ink text-sm font-semibold"
+              >
+                {showCollected ? "Hide collected" : `Show collected (${collectedOrders.length})`}
+              </button>
+              {showCollected && (
+                <div className="mt-2">
+                  <h2 className="text-[13px] font-medium text-muted mb-2">
+                    Collected ({collectedOrders.length})
+                  </h2>
+                  <ul className="divide-y divide-line bg-card border border-line rounded-2xl">
+                    {collectedOrders.sort(prioritySort).map(renderRow)}
+                  </ul>
+                </div>
+              )}
+            </section>
           )}
         </div>
       )}
