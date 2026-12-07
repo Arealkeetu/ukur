@@ -11,7 +11,7 @@ Built for ILMUcode: Jom Bina (YTL AI Labs, 1–8 Dec 2026), for one of our mums.
 
 ## Status (updated 7 Dec, night)
 
-**All five features are in `main` and live, including the per-customer marking sheet (8 Dec).** Only invoice polish is cut.
+**All five features are in `main` and live.** The per-piece marking sheet and invoice polish are cut.
 
 **7 Dec night, Mum's feedback round (PRs #19–#25, built in ILMUcode):**
 - **Home** dashboard (the Today tab): *Focus now* (late → rush → due ≤ 2 days → fitting today → ready to collect), tappable tiles, quick actions, next 7 days.
@@ -39,7 +39,6 @@ Built for ILMUcode: Jom Bina (YTL AI Labs, 1–8 Dec 2026), for one of our mums.
 | ★ Payments + invoice | Invoice with auto number (INV-2026-0001), price from the order, 50% deposit suggested, payments (QR/transfer/cash), balance on collection, "Share on WhatsApp" with a ready-made simple-Malay message | `src/app/invoices`, `src/lib/invoice.ts` |
 | ★ Calendar | Month view of fittings and due dates; a day with an order due is marked full (she sews max 1 piece a day); "This month" list with readable dates (Airil, PR #15; fixes PR #17) | `src/app/calendar` |
 | ★ Cutting plan: fabric needed | Garment, fabric width (45" / 60" / other) and motif → metres to bring, from Mum's rule, with where the number came from (PR #16) | `src/app/cutting`, `src/lib/fabric.ts` |
-| ★ Cutting plan: marking sheet | Pick a customer (or tap "Cutting sheet ›" on her page or an order): her newest measurements become chalk marks for every piece (baju front/back, sleeve ×2, kain front/back; moden or Pahang), ↓ down and → across with Mum's allowances added and the sum written out, a scaled drawing of each half piece, "Check" on starting values (ease, neck, flare, sleeve cap), and a warning if a piece won't fit the folded fabric (PRs #27–28) | `src/app/cutting`, `src/lib/marking.ts` |
 | Bottom nav | Today · Customers · Orders · Calendar · Cutting (fits a 360 px phone) | `src/app/AppShell.tsx` |
 | Pricing + fabric maths | Unit-tested: moden RM80, Pahang RM70, lining ×2, rush +RM50, add-ons, 50% deposit; fabric rule 45" 4 m, 60" 3.5 m, motif +1 m; dates, stages, units and marking sheet (`npm test`, 69 tests) | `src/lib/*.test.ts` |
 
@@ -53,7 +52,7 @@ Built for ILMUcode: Jom Bina (YTL AI Labs, 1–8 Dec 2026), for one of our mums.
 | **Phone check** of every page on an iPhone (Mum covers Android) | open |
 | Submit on the Hackathon Site (live link, video, repo, one line + proof) by **Tue 8 Dec 11:59 am** | Alya |
 
-**Cut (not enough time to do well):** invoice polish. The marking sheet's starting values (marked "Check") still need Mum to compare one sheet with her own paper pattern.
+**Cut (not enough time to do well):** invoice polish, and the per-piece marking sheet. The marking maths is written and tested (`src/lib/marking.ts`, PR #27) but the screen was taken out (PR #30): it wasn't practical enough yet. Next: rework it as a draft diagram with Mum.
 
 ## Features (for 8 Dec)
 
@@ -63,7 +62,7 @@ Built for ILMUcode: Jom Bina (YTL AI Labs, 1–8 Dec 2026), for one of our mums.
 | Orders + Today | What's due first, and why: rush first, then overdue, then due today, with one-tap stage advance |
 | Calendar | Fittings and due dates by month; a day with an order due is marked full (she sews max 1 piece a day) |
 | Payments + invoice | Moden RM80, Pahang RM70, lining ×2, rush +RM50, add-ons; 50% deposit, balance on collection; invoice shared on WhatsApp |
-| Cutting plan | How much fabric to bring, from her rule, and the marks for each piece from the customer's measurements |
+| Cutting plan | How much fabric to bring, from her rule (the per-piece marking sheet is cut) |
 
 ## Design rules
 
@@ -162,7 +161,7 @@ signed-in user only sees their own rows.
 | `/orders` | stage board, new order with garment/lining/rush/add-ons and live price |
 | `/invoices` | create invoice (price from order, 50% deposit), record payments, WhatsApp message |
 | `/calendar` | month view of fittings and due dates, full days marked, "This month" list |
-| `/cutting` | fabric needed + marking sheet: customer, garment, width, motif → metres to bring and the marks per piece |
+| `/cutting` | fabric needed: garment, width, motif → metres to bring |
 
 ## Judging (so we build the right things)
 
