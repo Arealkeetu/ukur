@@ -230,14 +230,13 @@ function OrderDetail() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-5">
-      <Link
-        href="/orders"
-        className="inline-flex items-center h-11 text-sm font-semibold text-plum"
-      >
-        ‹ Orders
-      </Link>
       <h1 className="text-[28px] leading-tight font-extrabold tracking-tight truncate mt-1">
-        <Link href={`/customers/${order.customer_id}`}>{customerName(order)}</Link>
+        <Link
+          href={`/customers/${order.customer_id}`}
+          className="inline-flex items-center min-h-11"
+        >
+          {customerName(order)}
+        </Link>
       </h1>
       <div className="tape w-40 mt-2" aria-hidden="true" />
       {order.order_no && (
